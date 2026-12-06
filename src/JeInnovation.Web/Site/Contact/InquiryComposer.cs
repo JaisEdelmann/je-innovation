@@ -55,7 +55,7 @@ public class InquiryExportGuard : INotificationHandler<uSyncExportingItemNotific
 {
     public void Handle(uSyncExportingItemNotification<IContent> notification)
     {
-        if (notification.Item.ContentType.Alias == SiteSchema.DocTypes.Inquiry)
+        if (notification.Item?.ContentType.Alias == SiteSchema.DocTypes.Inquiry)
         {
             notification.Cancel = true;
         }
