@@ -966,8 +966,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         _inquiryStore.EnsureFolder();
 
         // Once: one page per service under Ydelser, and the Ydelser cards linked to them.
-        new ServicePages(_contentService, _contentTypeService, _mediaService, _keyValueService, _jsonSerializer, _logger)
-            .Ensure(home);
+        var servicePages = new ServicePages(_contentService, _contentTypeService, _mediaService, _keyValueService, _jsonSerializer, _logger);
+        servicePages.Ensure(home);
+        servicePages.RemoveOtherServices();
     }
 
     // =====================================================================================
@@ -1083,7 +1084,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
     private static readonly (string Name, string DoneKey)[] ReplacedSeedMedia =
     [
         // The front page's hero is a video, so its screenshot looked pixelated; the Ydelser page instead.
-        ("stina-hair-studio", "JeInnovation.Seed.Media.stina-hair-studio.ydelser"),
+        ("stina-hair-studio", "JeInnovation.Seed.Media.stina-hair-studio.kontakt"),
     ];
 
     private void ReplaceMediaFilesOnce()

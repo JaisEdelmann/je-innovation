@@ -33,6 +33,9 @@ public class ServicePages(
     /// <summary>Set once the pages have been written; the step never runs again after that.</summary>
     public const string DoneKey = "JeInnovation.Seed.ServicePages.v1";
 
+    /// <summary>Set once the "Andre ydelser" grid has been taken off the pages already written.</summary>
+    public const string NoOtherServicesKey = "JeInnovation.Seed.ServicePages.NoOtherServices";
+
     public sealed record CaseRef(string Anchor, string Media, string Name, string Industry, string Delivery, string Text);
 
     public sealed record Service(
@@ -291,6 +294,102 @@ public class ServicePages(
             linked ? "linked to them" : "left as they were (no matching card without a link)");
     }
 
+    /// <summary>
+    ///     The first version of the pages ended with an "Andre ydelser" card grid. It was dropped;
+    ///     this takes it off the pages that were already written, once.
+    /// </summary>
+    public void RemoveOtherServices()
+    {
+        if (keyValueService.GetValue(NoOtherServicesKey) is not null)
+        {
+            return;
+        }
+
+        var removed = 0;
+        foreach (var service in All)
+        {
+            if (contentService.GetById(service.Key) is not { } page
+                || page.GetValue<string>(SiteSchema.Props.Blocks) is not { Length: > 0 } raw
+                || RemoveGridHeaded(raw, "Andre ydelser") is not { } changed)
+            {
+                continue;
+            }
+
+            page.SetValue(SiteSchema.Props.Blocks, changed);
+            contentService.Save(page);
+            if (page.Published)
+            {
+                contentService.Publish(page, ["*"]);
+            }
+
+            removed++;
+        }
+
+        keyValueService.SetValue(NoOtherServicesKey, DateTime.UtcNow.ToString("O"));
+        logger.LogInformation("Took the 'Andre ydelser' grid off {Count} service pages.", removed);
+    }
+
+    /// <summary>
+    ///     Removes every Kortgitter whose heading is <paramref name="heading" /> from a stored block list,
+    ///     with its settings, layout entry and exposure. Null when there was none.
+    /// </summary>
+    internal string? RemoveGridHeaded(string raw, string heading)
+    {
+        if (JsonNode.Parse(raw) is not JsonObject root || root["contentData"] is not JsonArray content)
+        {
+            return null;
+        }
+
+        var gridKey = Key("cardGridBlock").ToString();
+        var doomed = content.OfType<JsonObject>()
+            .Where(b => string.Equals((string?)b["contentTypeKey"], gridKey, StringComparison.OrdinalIgnoreCase)
+                        && b["values"] is JsonArray values
+                        && values.OfType<JsonObject>().Any(x => (string?)x["alias"] == "heading"
+                                                                && x["value"]?.ToString() == heading))
+            .ToList();
+        if (doomed.Count == 0)
+        {
+            return null;
+        }
+
+        var keys = doomed.Select(b => ((string?)b["key"])?.ToLowerInvariant()).ToHashSet();
+        var settingsKeys = new HashSet<string?>();
+        foreach (var b in doomed)
+        {
+            content.Remove(b);
+        }
+
+        if (root["layout"] is JsonObject layout)
+        {
+            foreach (var list in layout.Select(kv => kv.Value).OfType<JsonArray>())
+            {
+                foreach (var item in list.OfType<JsonObject>().Where(i => keys.Contains(((string?)i["contentKey"])?.ToLowerInvariant())).ToList())
+                {
+                    settingsKeys.Add(((string?)item["settingsKey"])?.ToLowerInvariant());
+                    list.Remove(item);
+                }
+            }
+        }
+
+        if (root["settingsData"] is JsonArray settings)
+        {
+            foreach (var s in settings.OfType<JsonObject>().Where(s => settingsKeys.Contains(((string?)s["key"])?.ToLowerInvariant())).ToList())
+            {
+                settings.Remove(s);
+            }
+        }
+
+        if (root["expose"] is JsonArray expose)
+        {
+            foreach (var e in expose.OfType<JsonObject>().Where(e => keys.Contains(((string?)e["contentKey"])?.ToLowerInvariant())).ToList())
+            {
+                expose.Remove(e);
+            }
+        }
+
+        return root.ToJsonString();
+    }
+
     // =====================================================================================
     //  The page
     // =====================================================================================
@@ -357,21 +456,6 @@ public class ServicePages(
             new Field("heading", $"Ofte stillede spørgsmål om {s.InSentence}"),
             new Field("items", Rows(SiteSchema.Rows.Faq,
                 s.Faq.Select(f => new[] { new Field("question", f.Question), new Field("answer", $"<p>{f.Answer}</p>") }).ToArray())),
-        ]);
-
-        Block(blocks, "cardGridBlock", "Ydelser",
-        [
-            new Field("heading", "Andre ydelser"),
-            new Field("text", "Vi samler hele leverancen ét sted — fra design til drift."),
-            new Field("link", Link("Se alle ydelser og priser", "/ydelser/")),
-            new Field("linkText", "Se alle ydelser og priser"),
-            new Field("layout", Choice("gitter")),
-            new Field("cards", Rows(SiteSchema.Rows.Card,
-                All.Where(o => o.Key != s.Key).Select(o => new[]
-                {
-                    new Field("title", o.Name),
-                    new Field("link", Link($"Læs om {o.InSentence}", o.Url)),
-                }).ToArray())),
         ]);
 
         Block(blocks, "ctaBlock", "Kontakt",
