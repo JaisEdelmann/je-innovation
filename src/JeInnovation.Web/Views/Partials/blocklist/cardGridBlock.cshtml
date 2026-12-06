@@ -1,0 +1,40 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var cards = PageSeo.Rows(Model, "cards").ToArray();
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+}
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+		@if (Model.Value<string>("text") is { Length: > 0 } text)
+		{
+			<p class="text-muted">@text</p>
+		}
+		@if (link is not null)
+		{
+			<a class="link-arrow" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
+		}
+	</div>
+	<div class="shell__main service-cards">
+		@foreach (var card in cards)
+		{
+			var cardLink = card.Content.Value<Umbraco.Cms.Core.Models.Link>("link");
+			var image = card.Content.Value<MediaWithCrops>("image");
+			<a class="service-card" href="@(cardLink?.Url ?? "#")" target="@cardLink?.Target">
+				@if (image is not null)
+				{
+					<img class="img service-card__img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(card.Content.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+				}
+				<span class="service-card__body">
+					<span class="service-card__title">@(card.Content.Value<string>("title"))</span>
+					<span class="service-card__desc">@(card.Content.Value<string>("text"))</span>
+				</span>
+				<svg class="service-card__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+			</a>
+		}
+	</div>
+</div>

@@ -1,0 +1,50 @@
+@inherits UmbracoViewPage<BlockListModel>
+@*
+	The one place a block's wrapper is decided: the background flavour and the anchor id.
+
+	The LABEL is not rendered here. In the mockup it is the first child of the block's own text
+	column - inside .showcase__body, .shell__aside - directly above the heading, and
+	the only dividing line is the one .shell draws itself (border-top: 1px solid var(--ink)).
+	Rendering a label and a rule of our own above the block produced line / label / line on every
+	subpage built from .shell blocks. So the computed label is handed to the block through ViewData
+	and each partial places it where the design has it.
+*@
+@{
+	var blocks = (Model ?? Enumerable.Empty<BlockListItem>()).ToArray();
+}
+@for (var i = 0; i < blocks.Length; i++)
+{
+	var block = blocks[i];
+	var settings = block.Settings;
+	var hideRule = settings?.Value<bool>(SiteSchema.Props.HideRule) ?? false;
+	var background = settings?.Value<string>(SiteSchema.Props.Background);
+	var anchor = settings?.Value<string>(SiteSchema.Props.AnchorId);
+	var partial = $"blocklist/{block.Content.ContentType.Alias}";
+
+	@* The label is shown as the editor wrote it - just the words, no "01 —" in front. *@
+	ViewData["BlockLabel"] = settings?.Value<string>(SiteSchema.Props.Label)?.Trim() is { Length: > 0 } label ? label : null;
+
+	@* The quote band, image band, anchor menu and hero bring their own element and their own
+	   spacing, exactly as the mockup has them - they must not be wrapped in a .section too. An
+	   anchor on such a block still needs somewhere to live, so it gets a bare <div id> - no class,
+	   no padding, nothing that could add spacing the mockup does not have. *@
+	var sectionClass = BlockSections.SectionClass(block.Content.ContentType.Alias, background, hideRule);
+	var id = string.IsNullOrWhiteSpace(anchor) ? null : anchor;
+
+	if (sectionClass is not null)
+	{
+		<section class="@sectionClass" id="@id">
+			@await Html.PartialAsync(partial, block.Content)
+		</section>
+	}
+	else if (id is not null)
+	{
+		<div id="@id">
+			@await Html.PartialAsync(partial, block.Content)
+		</div>
+	}
+	else
+	{
+		<text>@await Html.PartialAsync(partial, block.Content)</text>
+	}
+}

@@ -1,0 +1,15 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+	var style = Model.Value<string>("style") switch
+	{
+		"outline" => "btn btn--outline",
+		"moerk" => "btn btn--dark",
+		"lys" => "btn btn--outline-light",
+		_ => "btn btn--mint",
+	};
+}
+@if (link is not null)
+{
+	<a class="@style btn--lg" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("text"), link.Name))</a>
+}

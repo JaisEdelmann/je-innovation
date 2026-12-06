@@ -1,0 +1,6 @@
+# Loaded automatically by `docker compose up` on a developer machine, never by Coolify (which
+# deploys docker-compose.yml alone): publishes the site on http://localhost:8080.
+services:
+  web:
+    ports:
+      - "8080:8080"

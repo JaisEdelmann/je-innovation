@@ -1,0 +1,23 @@
+@inherits UmbracoViewPage<IReadOnlyList<(string Name, string Url)>>
+@if (Model.Count > 1)
+{
+	<nav class="container breadcrumb" aria-label="Brødkrumme">
+		<ol>
+			@for (var i = 0; i < Model.Count; i++)
+			{
+				var crumb = Model[i];
+				var last = i == Model.Count - 1;
+				<li>
+					@if (last)
+					{
+						<span aria-current="page">@crumb.Name</span>
+					}
+					else
+					{
+						<a href="@crumb.Url">@crumb.Name</a>
+					}
+				</li>
+			}
+		</ol>
+	</nav>
+}

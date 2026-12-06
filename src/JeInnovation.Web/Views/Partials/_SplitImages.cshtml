@@ -1,0 +1,28 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	The image column of a ".split" section. Three images stack as the mockup has them; a single
+	image fills the column (a class, not an inline style built from a string - that one came out
+	HTML-escaped and invalid). A placeholder text renders as the dashed empty frame the mockup uses
+	where a picture is still missing.
+*@
+@{
+	var images = Model.Value<IEnumerable<MediaWithCrops>>("images")?.ToArray() ?? [];
+	var placeholder = Model.Value<string>("imagePlaceholder");
+	var single = images.Length <= 1 && string.IsNullOrWhiteSpace(placeholder);
+}
+<div class="split__images@(single ? " split__images--one" : null)">
+	@for (var i = 0; i < images.Length; i++)
+	{
+		<img class="img" src="@images[i].GetCropUrl(width: 700)" style="@ImageFocus.Style(images[i])" alt="@(FallbackText.First(images[i].Value<string>("altText"), images[i].Name))" loading="lazy">
+
+		@* The placeholder sits between the images, where the mockup puts the missing portrait. *@
+		if (i == 0 && string.IsNullOrWhiteSpace(placeholder) is false)
+		{
+			<div class="img-placeholder">@placeholder</div>
+		}
+	}
+	@if (images.Length == 0 && string.IsNullOrWhiteSpace(placeholder) is false)
+	{
+		<div class="img-placeholder">@placeholder</div>
+	}
+</div>

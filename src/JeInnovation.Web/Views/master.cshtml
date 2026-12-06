@@ -1,0 +1,17 @@
+﻿@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider AssetVersion
+@{
+	var settings = SiteSettings.For(Model);
+}<!doctype html>
+<html lang="da" style="@settings.Colors.CssVariables">
+<head>
+	@await Html.PartialAsync("_Head")
+</head>
+<body>
+	@await Html.PartialAsync("_Header")
+	@RenderBody()
+	@await Html.PartialAsync("_Footer")
+	@await Html.PartialAsync("_Consent")
+
+	<script src="@AssetVersion.AddFileVersionToPath(Context.Request.PathBase, "/js/site.js")" defer></script>
+</body>
+</html>

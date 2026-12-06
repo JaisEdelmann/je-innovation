@@ -1,0 +1,85 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	The mockup's ".split" intro section: a label, a heading, text, and one to three images beside it.
+	It can open a page (carrying the h1 and, if ticked, the contact rows) or introduce a section.
+*@
+@{
+	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
+	var level = Model.Value<string>("headingLevel") switch { "h1" => "h1", "h3" => "h3", _ => "h2" };
+	var images = Model.Value<IEnumerable<MediaWithCrops>>("images")?.ToArray() ?? [];
+	var placeholder = Model.Value<string>("imagePlaceholder");
+	var imagesFirst = Model.Value<string>("imagePosition") == "foer";
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("button");
+	var hasImages = images.Length > 0 || string.IsNullOrWhiteSpace(placeholder) is false;
+	var phoneHref = settings.Phone?.Replace(" ", string.Empty);
+}
+<div class="container@(hasImages ? " split" : null)">
+	@if (imagesFirst && hasImages)
+	{
+		@await Html.PartialAsync("_SplitImages", Model)
+	}
+	<div class="@(hasImages ? "split__text" : "prose")">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			@switch (level)
+			{
+				case "h1":
+					<h1 class="h1" style="margin-top: 20px">@heading</h1>
+					break;
+				case "h3":
+					<h3 class="h2">@heading</h3>
+					break;
+				default:
+					<h2 class="h1" style="margin-top: 20px">@heading</h2>
+					break;
+			}
+		}
+		@(Model.Value<IHtmlEncodedString>("text"))
+
+		@if (Model.Value<bool>("showContactRows"))
+		{
+			<div class="contact-rows">
+				@if (phoneHref is not null)
+				{
+					<a class="contact-row" href="tel:@phoneHref">
+						<span><span class="label">Ring</span><span class="contact-row__value">@settings.Phone</span></span>
+						@await Html.PartialAsync("_Arrow")
+					</a>
+				}
+				@if (settings.Email is not null)
+				{
+					<a class="contact-row" href="mailto:@settings.Email">
+						<span><span class="label">Skriv</span><span class="contact-row__value">@settings.Email</span></span>
+						@await Html.PartialAsync("_Arrow")
+					</a>
+				}
+				@if (settings.InstagramUrl is not null)
+				{
+					<a class="contact-row" href="@settings.InstagramUrl" target="_blank" rel="noopener">
+						<span><span class="label">Instagram</span><span class="contact-row__value">@(settings.InstagramHandle ?? "Instagram")</span></span>
+						@await Html.PartialAsync("_Arrow")
+					</a>
+				}
+				@if (settings.FacebookUrl is not null)
+				{
+					<a class="contact-row" href="@settings.FacebookUrl" target="_blank" rel="noopener">
+						<span><span class="label">Facebook</span><span class="contact-row__value">@(settings.SiteName ?? "Facebook")</span></span>
+						@await Html.PartialAsync("_Arrow")
+					</a>
+				}
+			</div>
+		}
+
+		@if (link is not null)
+		{
+			<div style="margin-top: 28px">
+				<a class="btn btn--mint btn--lg" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("buttonText"), link.Name))</a>
+			</div>
+		}
+	</div>
+	@if (!imagesFirst && hasImages)
+	{
+		@await Html.PartialAsync("_SplitImages", Model)
+	}
+</div>

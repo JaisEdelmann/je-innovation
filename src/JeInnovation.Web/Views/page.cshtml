@@ -1,0 +1,7 @@
+﻿@{
+	Layout = "master.cshtml";
+}
+<main data-screen-label="@Model.Name">
+	@await Html.PartialAsync("_Breadcrumb", PageSeo.Breadcrumb(Model))
+	@await Html.PartialAsync("_Blocks", Model.Value<BlockListModel>(SiteSchema.Props.Blocks))
+</main>

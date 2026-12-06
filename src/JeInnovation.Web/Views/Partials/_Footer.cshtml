@@ -1,0 +1,69 @@
+@{
+	var settings = SiteSettings.For(Model);
+	var home = settings.Root;
+	var phoneHref = settings.Phone?.Replace(" ", string.Empty);
+
+	// The pages in the Footer-links folder, then the two picked on Forside (from before the folder),
+	// each page once.
+	var legalPages = FooterLinks.Pages(home)
+		.Concat(new[] { settings.PrivacyPage, settings.CookiePage }.OfType<IPublishedContent>())
+		.DistinctBy(p => p.Key)
+		.ToArray();
+}
+<footer class="site-footer">
+	<div class="container site-footer__grid">
+		<div>
+			@await Html.PartialAsync("_Logo", home)
+			@if (settings.SiteDescription is not null)
+			{
+				<p class="mt-0" style="margin-top: 18px">@settings.SiteDescription</p>
+			}
+			@if (settings.InstagramUrl is not null || settings.FacebookUrl is not null)
+			{
+				<div class="social">
+					@if (settings.InstagramUrl is not null)
+					{
+						<a href="@settings.InstagramUrl" aria-label="Instagram" rel="noopener" target="_blank"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+					}
+					@if (settings.FacebookUrl is not null)
+					{
+						<a href="@settings.FacebookUrl" aria-label="Facebook" rel="noopener" target="_blank"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
+					}
+				</div>
+			}
+		</div>
+
+		@if (settings.FullAddress is not null)
+		{
+			<div>
+				<p class="label">Adresse</p>
+				<p class="mt-0">@settings.Address<br>@settings.PostalCode @settings.City</p>
+			</div>
+		}
+
+		<div>
+			<p class="label">Kontakt</p>
+			@if (phoneHref is not null)
+			{
+				<a href="tel:@phoneHref" style="font-weight: 600; text-decoration: none">@settings.Phone</a><br>
+			}
+			@if (settings.Email is not null)
+			{
+				<a href="mailto:@settings.Email" style="text-decoration: none">@settings.Email</a>
+			}
+		</div>
+	</div>
+	<div class="site-footer__bottom">
+		<div class="container">
+			<span>© @DateTime.Now.Year @settings.SiteName@(settings.Cvr is not null ? $" · CVR {settings.Cvr}" : null)</span>
+			<span style="display: flex; gap: 20px">
+				@foreach (var legalPage in legalPages)
+				{
+					<a href="@legalPage.Url()">@legalPage.Name</a>
+				}
+				@* Changing one's mind has to be as easy as giving consent was. *@
+				<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
+			</span>
+		</div>
+	</div>
+</footer>

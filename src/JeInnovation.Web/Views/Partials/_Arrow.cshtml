@@ -1,0 +1,7 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<dynamic>
+@*
+	The arrow the mockup uses on every "go here" row and link. Pure markup, so it inherits the
+	plain Razor page rather than UmbracoViewPage: a partial with no model of its own would
+	otherwise be handed the caller's model, and a block element cannot bind to IPublishedContent.
+*@
+<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

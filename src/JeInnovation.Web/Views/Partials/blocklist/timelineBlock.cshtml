@@ -1,0 +1,39 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	An aside, and an ordered list where each item has a period, a
+	heading and a paragraph. An item marked as a quote keeps its heading and sets the text in the
+	mockup's quote style.
+*@
+@{
+	var items = PageSeo.Rows(Model, "items").ToArray();
+}
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+	</div>
+	<ol class="shell__main timeline">
+		@foreach (var item in items)
+		{
+			<li>
+				@if (item.Content.Value<string>("period") is { Length: > 0 } period)
+				{
+					<span class="label">@period</span>
+				}
+				<div>
+					@if (item.Content.Value<string>("heading") is { Length: > 0 } itemHeading)
+					{
+						<h3 class="h3">@itemHeading</h3>
+					}
+					@if (item.Content.Value<string>("text") is { Length: > 0 } text)
+					{
+						<p class="@(item.Content.Value<bool>("isQuote") ? "quote" : null)">@text</p>
+					}
+				</div>
+			</li>
+		}
+	</ol>
+</div>

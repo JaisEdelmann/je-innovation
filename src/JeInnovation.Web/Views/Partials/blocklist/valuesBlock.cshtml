@@ -1,0 +1,22 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var items = PageSeo.Rows(Model, "items").ToArray();
+}
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+	</div>
+	<div class="shell__main values">
+		@foreach (var item in items)
+		{
+			<div class="value">
+				<h3 class="h3">@(item.Content.Value<string>("title"))</h3>
+				<p>@(item.Content.Value<string>("text"))</p>
+			</div>
+		}
+	</div>
+</div>

@@ -1,0 +1,58 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@using JeInnovation.Web.Site.Analytics
+@*
+	The cookies the site actually sets, read from CookieCatalog - the same list the cookie popup's
+	"Vis detaljer" shows - so the policy page can never fall behind the site. Nothing here is typed by
+	the editor except the heading.
+*@
+@{
+	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
+	var tag = settings.GoogleTag;
+	var cookies = CookieCatalog.For(tag);
+}
+<div class="container">
+<div class="prose cookie-list">
+	@await Html.PartialAsync("_BlockLabel")
+	@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+	{
+		<h2 class="h2">@heading</h2>
+	}
+	<p>
+		En cookie er en lille tekstfil, som gemmes i din browser. Vi spørger, før vi sætter andre cookies
+		end den, der husker dit valg, og du kan til enhver tid ændre eller trække dit samtykke tilbage.
+	</p>
+
+	@foreach (var category in CookieCatalog.Categories)
+	{
+		var inCategory = cookies.Where(c => c.Category == category).ToArray();
+		<h3>@category.Title</h3>
+		<p>@category.Description</p>
+		@if (inCategory.Length == 0)
+		{
+			<p>Vi bruger ingen cookies i denne kategori lige nu.</p>
+		}
+		else
+		{
+			<ul>
+				@foreach (var cookie in inCategory)
+				{
+					<li><code>@cookie.Name</code> · @cookie.Provider · gemmes i @cookie.Duration – @cookie.Purpose</li>
+				}
+			</ul>
+		}
+	}
+
+	@if (tag is not null)
+	{
+		<p>
+			Statistikken leveres af Google Ireland Limited, og grundlaget er dit samtykke (databeskyttelsesforordningens
+			artikel 6, stk. 1, litra a). Google Analytics indlæses først, når du har sagt ja, og siger du nej igen,
+			slettes Googles cookies. Oplysningerne kan blive overført til Google LLC i USA, som er certificeret under
+			EU-U.S. Data Privacy Framework. Overførslen sker på grundlag af EU-Kommissionens afgørelse om, at
+			certificerede virksomheder i USA giver en tilstrækkelig beskyttelse.
+		</p>
+	}
+
+	<p><button class="btn btn--dark btn--sm" type="button" data-consent-open>Skift dine cookieindstillinger</button></p>
+</div>
+</div>

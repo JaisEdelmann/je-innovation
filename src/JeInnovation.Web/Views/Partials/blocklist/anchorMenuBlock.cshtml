@@ -1,0 +1,14 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var items = PageSeo.Rows(Model, "items").ToArray();
+}
+@if (items.Length > 0)
+{
+	<nav class="container chips" aria-label="Kategorier" style="padding-top: 24px">
+		@await Html.PartialAsync("_BlockLabel")
+		@foreach (var item in items)
+		{
+			<a class="chip" href="#@(item.Content.Value<string>("anchorId"))">@(item.Content.Value<string>("text"))</a>
+		}
+	</nav>
+}

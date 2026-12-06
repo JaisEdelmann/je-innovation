@@ -1,0 +1,24 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var items = PageSeo.Rows(Model, "items").ToArray();
+}
+@* <details> needs no JavaScript, so the questions are readable and expandable even if site.js
+   never loads - and the same text feeds the FAQPage JSON-LD from PageSeo.FaqItems. *@
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+	</div>
+	<div class="shell__main faq">
+		@foreach (var item in items)
+		{
+			<details class="faq__item">
+				<summary>@(item.Content.Value<string>("question"))</summary>
+				<div class="faq__answer">@(item.Content.Value<IHtmlEncodedString>("answer"))</div>
+			</details>
+		}
+	</div>
+</div>

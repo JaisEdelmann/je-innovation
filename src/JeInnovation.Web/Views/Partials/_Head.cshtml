@@ -1,0 +1,47 @@
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider AssetVersion
+@{
+	var settings = SiteSettings.For(Model);
+	var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/";
+	var head = ViewData["Head"] as HeadModel ?? PageSeo.Head(Model, settings, siteUrl);
+}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@head.Title</title>
+@if (!string.IsNullOrWhiteSpace(head.Description))
+{
+	<meta name="description" content="@head.Description">
+}
+@if (head.RobotsMeta is not null)
+{
+	<meta name="robots" content="@head.RobotsMeta">
+}
+<link rel="canonical" href="@head.Canonical">
+
+@* The font is self-hosted, so it can be preloaded without a third-party request. *@
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+@* The version stamp changes with the file, so a browser never keeps a stale stylesheet from its cache. *@
+<link rel="stylesheet" href="@AssetVersion.AddFileVersionToPath(Context.Request.PathBase, "/css/site.css")">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="@head.Title">
+<meta property="og:url" content="@head.Canonical">
+<meta property="og:locale" content="da_DK">
+@if (settings.SiteName is not null)
+{
+	<meta property="og:site_name" content="@settings.SiteName">
+}
+@if (!string.IsNullOrWhiteSpace(head.Description))
+{
+	<meta property="og:description" content="@head.Description">
+}
+@if (head.ShareImage is not null)
+{
+	<meta property="og:image" content="@head.ShareImage">
+	<meta name="twitter:card" content="summary_large_image">
+}
+
+@foreach (var json in head.JsonLd)
+{
+	<script type="application/ld+json">@Html.Raw(json)</script>
+}
+

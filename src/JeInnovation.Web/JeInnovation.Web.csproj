@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Umbraco backoffice files are pre-compressed; dotnet must not compress them again. -->
+    <CompressionEnabled>false</CompressionEnabled>
+    <RootNamespace>JeInnovation.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms"/>
+    <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice"/>
+    <!-- Schema + content serialisation: the uSync folder in this repo is imported on first boot. -->
+    <PackageReference Include="uSync"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JeInnovation.Tests"/>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!--
+      Opt-in to app-local ICU so globalization behaves the same on every platform. Mirrors Umbraco's own
+      default: enabled unless building on macOS without an explicit RuntimeIdentifier. Keep
+      UmbracoAppLocalIcuVersion in sync with the Microsoft.ICU.ICU4C.Runtime version in Directory.Packages.props.
+    -->
+    <UmbracoUseAppLocalIcu Condition="'$(UmbracoUseAppLocalIcu)' == '' and ($(RuntimeIdentifier.StartsWith('linux')) or $(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and !$([MSBuild]::IsOSPlatform('osx'))))">true</UmbracoUseAppLocalIcu>
+    <UmbracoUseAppLocalIcu Condition="'$(UmbracoUseAppLocalIcu)' == ''">false</UmbracoUseAppLocalIcu>
+    <UmbracoAppLocalIcuVersion Condition="'$(UmbracoAppLocalIcuVersion)' == ''">72.1.0.3</UmbracoAppLocalIcuVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UmbracoUseAppLocalIcu)' == 'true'">
+    <PackageReference Include="Microsoft.ICU.ICU4C.Runtime"/>
+    <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="$(UmbracoAppLocalIcuVersion)" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Razor files are needed for the backoffice to work correctly -->
+    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Update="seed-assets/**/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="seed-assets/**/*.jpg;seed-assets/**/*.png;seed-assets/**/*.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The uSync snapshot must ship with the app: it is what a brand-new install imports on first boot. -->
+    <Content Update="uSync/**/*.config" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Razor IS compiled at build. Umbraco's template only disables this for ModelsMode InMemoryAuto,
+    which generates models at runtime; this site uses ModelsMode "Nothing", so every view can be
+    compiled up front - and that is the only thing that type-checks the templates, since a view is
+    otherwise first parsed when a visitor asks for the page it belongs to.
+  -->
+</Project>

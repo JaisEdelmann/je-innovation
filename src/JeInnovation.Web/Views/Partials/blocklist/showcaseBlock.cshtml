@@ -1,0 +1,48 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var image = Model.Value<MediaWithCrops>("image");
+	var level = Model.Value<string>("headingLevel") == "h3" ? "h3" : "h2";
+	var bullets = PageSeo.Rows(Model, "bullets").ToArray();
+	var reverse = Model.Value<bool>("reverse");
+}
+<div class="container showcase@(reverse ? " showcase--reverse" : null)">
+	<div class="showcase__img">
+		@if (image is not null)
+		{
+			<img class="img" src="@image.GetCropUrl(width: 900)" style="@ImageFocus.Style(image)" alt="@(Model.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+		}
+		else
+		{
+			<div class="img-placeholder" aria-hidden="true"></div>
+		}
+	</div>
+	<div class="showcase__body">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			@if (level == "h3")
+			{
+				<h3 class="h2--xl h2">@heading</h3>
+			}
+			else
+			{
+				<h2 class="h2--xl h1">@heading</h2>
+			}
+		}
+		@(Model.Value<IHtmlEncodedString>("text"))
+		@if (bullets.Length > 0)
+		{
+			@if (Model.Value<string>("bulletsLabel") is { Length: > 0 } bulletsLabel)
+			{
+				<p class="label" style="margin-top: 28px">@bulletsLabel</p>
+			}
+			<ul class="tags">
+				@foreach (var bullet in bullets)
+				{
+					<li>@(bullet.Content.Value<string>("text"))</li>
+				}
+			</ul>
+		}
+		@await Html.PartialAsync("_LinkButton", Model)
+	</div>
+</div>

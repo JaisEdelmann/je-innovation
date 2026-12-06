@@ -1,0 +1,25 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	The mockup's full-width band: .band holds the image and a single
+	<p class="container band__text"><span>…</span></p>.
+
+	The <span> is not decoration - .band__text span is display:block with max-width:15em, and it is
+	what keeps the line from running the whole page width. Leaving it out is what made the text on
+	the front page look wrong.
+*@
+@{
+	var image = Model.Value<MediaWithCrops>("image");
+	var alt = Model.Value<string>("imageAlt") ?? string.Empty;
+}
+@* No alt means the image is decoration, as in the mockup: then the band gets no aria-label
+   either, so a screen reader reads the sentence instead of the word "Billede". *@
+<section class="band" aria-label="@FallbackText.First(alt)">
+	@if (image is not null)
+	{
+		<img src="@image.GetCropUrl(width: 1800)" style="@ImageFocus.Style(image)" alt="@alt" loading="lazy">
+	}
+	@if (Model.Value<string>("text") is { Length: > 0 } text)
+	{
+		<p class="container band__text"><span>@text</span></p>
+	}
+</section>

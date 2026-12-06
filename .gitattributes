@@ -1,0 +1,13 @@
+# One line ending in the repo: LF everywhere, on every platform.
+# The uSync snapshot is re-exported inside the Linux container and a test asserts
+# it carries no CRLF; with core.autocrlf=true on the Windows host, only this file
+# keeps the working copy and the snapshot honest. robots.txt/llms.txt depend on it too.
+* text=auto eol=lf
+
+# Binary assets: never touched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.mp4 binary
+*.woff2 binary

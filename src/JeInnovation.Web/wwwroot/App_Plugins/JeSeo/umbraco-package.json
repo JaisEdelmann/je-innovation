@@ -1,0 +1,30 @@
+{
+  "name": "JE Innovation SEO",
+  "version": "1.0.0",
+  "extensions": [
+    {
+      "type": "propertyEditorUi",
+      "alias": "Je.PropertyEditorUi.SeoTitle",
+      "name": "SEO-titel med tæller",
+      "element": "/App_Plugins/JeSeo/seo-text.js",
+      "meta": {
+        "label": "SEO-titel med tæller",
+        "icon": "icon-autofill",
+        "group": "common",
+        "propertyEditorSchemaAlias": "Umbraco.TextBox"
+      }
+    },
+    {
+      "type": "propertyEditorUi",
+      "alias": "Je.PropertyEditorUi.SeoDescription",
+      "name": "SEO-beskrivelse med tæller",
+      "element": "/App_Plugins/JeSeo/seo-text.js",
+      "meta": {
+        "label": "SEO-beskrivelse med tæller",
+        "icon": "icon-autofill",
+        "group": "common",
+        "propertyEditorSchemaAlias": "Umbraco.TextArea"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+@inherits UmbracoViewPage<IReadOnlyList<MediaWithCrops>>
+<div class="split__images">
+	@foreach (var image in Model)
+	{
+		<img class="img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(FallbackText.First(image.Value<string>("altText"), image.Name))" loading="lazy">
+	}
+</div>

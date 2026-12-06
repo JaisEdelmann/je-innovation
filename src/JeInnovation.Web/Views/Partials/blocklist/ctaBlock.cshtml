@@ -1,0 +1,66 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	Two forms. "midt" is a centred heading with a button under it. "kort" is the tinted box: text
+	on the left, button - or the rows ticked in "Links i
+	højre side" - on the right.
+*@
+@{
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("button");
+	var card = Model.Value<string>("style") == "kort";
+	var buttonText = Model.Value<string>("buttonText");
+	var rows = card
+		? SideLinks.For(Model.Value<IEnumerable<string>>("sideLinks"), SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!))
+		: [];
+}
+@if (card)
+{
+	@* With rows ticked in "Links i højre side" they take the right side, and a button (if any)
+	   moves under the text. *@
+	<div class="container">
+		<div class="cta-card@(rows.Count > 0 ? " cta-card--links" : null)">
+			<div>
+				@await Html.PartialAsync("_BlockLabel")
+				@if (Model.Value<string>("heading") is { Length: > 0 } cardHeading)
+				{
+					<h2 class="h2 cta-card__title">@cardHeading</h2>
+				}
+				@if (Model.Value<string>("text") is { Length: > 0 } cardText)
+				{
+					<p class="cta-card__text">@cardText</p>
+				}
+				@if (rows.Count > 0 && link is not null)
+				{
+					<div style="margin-top: 20px"><a class="btn btn--dark" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a></div>
+				}
+			</div>
+			@if (rows.Count > 0)
+			{
+				@await Html.PartialAsync("_SideLinks", rows)
+			}
+			else if (link is not null)
+			{
+				<a class="btn btn--dark" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a>
+			}
+		</div>
+	</div>
+}
+else
+{
+	<div class="container center">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+		@if (Model.Value<string>("text") is { Length: > 0 } text)
+		{
+			<p class="lead">@text</p>
+		}
+		@if (link is not null)
+		{
+			<div style="margin-top: 28px">
+				<a class="btn btn--outline" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a>
+			</div>
+		}
+	</div>
+}

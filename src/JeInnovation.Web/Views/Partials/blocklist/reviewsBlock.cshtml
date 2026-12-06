@@ -1,0 +1,50 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@{
+	var reviews = PageSeo.Rows(Model, "reviews").ToArray();
+	var images = Model.Value<IEnumerable<MediaWithCrops>>("images")?.ToArray() ?? [];
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+}
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+		@if (Model.Value<string>("text") is { Length: > 0 } text)
+		{
+			<p class="text-muted">@text</p>
+		}
+		@if (link is not null)
+		{
+			<a class="link-arrow" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
+		}
+	</div>
+	<div class="shell__main">
+		@if (reviews.Length > 0)
+		{
+			<div class="reviews">
+				@foreach (var review in reviews)
+				{
+					<figure class="review">
+						<blockquote>@(review.Content.Value<string>(ReviewAliases.Text))</blockquote>
+						@{
+							var by = new[] { review.Content.Value<string>(ReviewAliases.Name), review.Content.Value<string>(ReviewAliases.Role) }
+								.Where(part => string.IsNullOrWhiteSpace(part) is false);
+						}
+						<figcaption>@string.Join(" · ", by)</figcaption>
+					</figure>
+				}
+			</div>
+		}
+		@if (images.Length > 0)
+		{
+			<div class="work">
+				@foreach (var image in images)
+				{
+					<img class="img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(FallbackText.First(image.Value<string>("altText"), image.Name))" loading="lazy">
+				}
+			</div>
+		}
+	</div>
+</div>

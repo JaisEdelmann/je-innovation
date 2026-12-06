@@ -1,0 +1,13 @@
+@inherits UmbracoViewPage<IPublishedContent>
+@{
+	@* The name comes through SiteSettings, never from a property alias typed into a view. *@
+	var name = SiteSettings.For(Model).SiteName ?? string.Empty;
+	var words = name.Split(' ', 2, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+}
+<a class="logo" href="@Model.Url()">
+	<span class="logo__name">@(words.Length > 0 ? words[0] : name)</span>
+	@if (words.Length > 1)
+	{
+		<span class="logo__sub">@words[1]</span>
+	}
+</a>

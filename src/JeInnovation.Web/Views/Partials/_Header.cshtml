@@ -1,0 +1,56 @@
+@{
+	var settings = SiteSettings.For(Model);
+	var home = settings.Root;
+	var menu = SiteNavigation.MenuItems(home);
+	var current = Model;
+}
+<div class="topbar">
+	<div class="container">
+		@if (settings.FullAddress is not null)
+		{
+			<span class="topbar__address">@settings.FullAddress</span>
+		}
+		@if (settings.Phone is not null)
+		{
+			<span><a href="tel:@settings.Phone.Replace(" ", string.Empty)">@settings.Phone</a></span>
+		}
+	</div>
+</div>
+<header class="site-header">
+	<div class="container">
+		@await Html.PartialAsync("_Logo", home)
+		<nav class="nav" aria-label="Hovedmenu">
+			<a href="@home.Url()" aria-current="@(current.Key == home.Key ? "page" : null)">@home.Name</a>
+			@foreach (var item in menu)
+			{
+				<a href="@item.Url()" aria-current="@(SiteNavigation.IsCurrent(current, item) ? "page" : null)">@item.Name</a>
+			}
+		</nav>
+		<div class="site-header__actions">
+			<button class="nav-toggle" type="button" data-menu-open aria-controls="mobile-menu" aria-expanded="false" aria-label="Åbn menu">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+			</button>
+		</div>
+	</div>
+</header>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+	<div class="mobile-menu__top">
+		@await Html.PartialAsync("_Logo", home)
+		<button class="nav-toggle" type="button" data-menu-close aria-label="Luk menu">
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+		</button>
+	</div>
+	<ul class="mobile-menu__links">
+		<li><a href="@home.Url()" aria-current="@(current.Key == home.Key ? "page" : null)">@home.Name</a></li>
+		@foreach (var item in menu)
+		{
+			<li><a href="@item.Url()" aria-current="@(SiteNavigation.IsCurrent(current, item) ? "page" : null)">@item.Name</a></li>
+		}
+	</ul>
+	<div class="mobile-menu__foot">
+		@if (settings.Phone is not null)
+		{
+			<a class="btn btn--outline btn--block" href="tel:@settings.Phone.Replace(" ", string.Empty)">Ring @settings.Phone</a>
+		}
+	</div>
+</div>

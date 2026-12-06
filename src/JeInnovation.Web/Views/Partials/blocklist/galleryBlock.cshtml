@@ -1,0 +1,54 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	An aside with the label, heading, a note and a link, and a grid
+	of pictures where any cell can be a quote instead.
+*@
+@{
+	var items = PageSeo.Rows(Model, "items").ToArray();
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+}
+<div class="container shell">
+	<div class="shell__aside">
+		@await Html.PartialAsync("_BlockLabel")
+		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		{
+			<h2 class="h2">@heading</h2>
+		}
+		@if (Model.Value<string>("text") is { Length: > 0 } text)
+		{
+			<p class="text-muted">@text</p>
+		}
+		@if (link is not null)
+		{
+			<a class="link-arrow" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
+		}
+	</div>
+	<div class="shell__main insta-grid">
+		@foreach (var item in items)
+		{
+			var image = item.Content.Value<MediaWithCrops>("image");
+			var quote = item.Content.Value<string>("quote");
+
+			if (image is not null)
+			{
+				<img class="img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(item.Content.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+			}
+			else if (string.IsNullOrWhiteSpace(quote) is false)
+			{
+				var variant = item.Content.Value<string>("variant") switch
+				{
+					"hvid" => " insta-quote--white",
+					"mint" => " insta-quote--mint",
+					_ => null,
+				};
+				<blockquote class="insta-quote@(variant)">
+					<p>@quote</p>
+					@if (item.Content.Value<string>("source") is { Length: > 0 } source)
+					{
+						<span>@source</span>
+					}
+				</blockquote>
+			}
+		}
+	</div>
+</div>

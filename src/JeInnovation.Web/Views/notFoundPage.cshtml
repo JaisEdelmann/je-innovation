@@ -1,0 +1,18 @@
+﻿@{
+	Layout = "master.cshtml";
+
+	// The literal, not StatusCodes.Status404NotFound. Umbraco enables Razor RUNTIME compilation so
+	// templates can be edited in the backoffice, and runtime compilation wins over the assembly the
+	// build produced - with a different set of implicit usings. A view can therefore compile with
+	// `dotnet build` and still fail on the first real request, which is how this line was found.
+	Context.Response.StatusCode = 404;
+}
+<main data-screen-label="Siden findes ikke">
+	@* Every page needs exactly one h1, and a 404 built from blocks has no hero to provide it. *@
+	<section class="section" style="padding-top: 32px">
+		<div class="container" style="max-width: 820px">
+			<h1 class="h1">@Model.Name</h1>
+		</div>
+	</section>
+	@await Html.PartialAsync("_Blocks", Model.Value<BlockListModel>(SiteSchema.Props.Blocks))
+</main>

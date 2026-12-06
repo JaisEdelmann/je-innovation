@@ -1,0 +1,40 @@
+services:
+  web:
+    build: .
+    # Only exposed to the proxy network: Coolify's Traefik routes the domain to port 8080, and the
+    # host's own 8080 belongs to Coolify. Locally, docker-compose.override.yml publishes it.
+    expose:
+      - "8080"
+    environment:
+      Umbraco__CMS__Unattended__InstallUnattended: "true"
+      Umbraco__CMS__Unattended__UnattendedUserName: ${UMBRACO_ADMIN_NAME}
+      Umbraco__CMS__Unattended__UnattendedUserEmail: ${UMBRACO_ADMIN_EMAIL}
+      Umbraco__CMS__Unattended__UnattendedUserPassword: ${UMBRACO_ADMIN_PASSWORD}
+      # The database lives on the je_data volume. Setting it here (rather than letting the
+      # unattended install write it into appsettings.json inside the container) keeps it across
+      # image rebuilds - a rebuilt container starts from a fresh appsettings.json.
+      ConnectionStrings__umbracoDbDSN: "Data Source=/app/umbraco/Data/Umbraco.sqlite.db;Cache=Shared;Foreign Keys=True;Pooling=True"
+      ConnectionStrings__umbracoDbDSN_ProviderName: "Microsoft.Data.Sqlite"
+      # Signing key for image-resize URLs. Umbraco generates one and writes it into appsettings.json
+      # when it is missing; supplying it here keeps that file untouched and the key stable.
+      Umbraco__CMS__Imaging__HMACSecretKey: ${UMBRACO_IMAGING_HMAC}
+      # The container only speaks HTTP (TLS terminates in Coolify's Traefik, or nowhere when
+      # testing locally). Without this the backoffice login fails with OpenIddict error ID2083.
+      Site__AllowHttpBackoffice: "true"
+      # Coolify terminates HTTPS in front of the container, so Umbraco must read the original
+      # scheme and client IP from the X-Forwarded-* headers.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes:
+      - je_data:/app/umbraco/Data
+      - je_media:/app/wwwroot/media
+      # uSync serialises every backoffice save. Keeping the folder on a volume means the customer's
+      # own content edits survive an image rebuild - without it, the next boot would re-import the
+      # snapshot baked into the image and revert them. The volume is seeded from the image the
+      # first time it is created, so a brand-new install still imports the repo's snapshot.
+      - je_usync:/app/uSync
+    restart: unless-stopped
+
+volumes:
+  je_data:
+  je_media:
+  je_usync:

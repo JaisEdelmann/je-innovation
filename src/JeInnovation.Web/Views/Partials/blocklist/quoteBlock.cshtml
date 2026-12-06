@@ -1,0 +1,33 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@* The mockup's .quote-band: its own element, with its own margin-top and tinted background.
+   With anything ticked in "Links i højre side", the quote moves left and the chosen rows
+   (Instagram, Facebook, phone, e-mail - values from the Forside node) stand on the right. *@
+@{
+	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
+	var rows = SideLinks.For(Model.Value<IEnumerable<string>>("sideLinks"), settings);
+}
+<section class="quote-band@(rows.Count > 0 ? " quote-band--social" : "")">
+	<div class="container">
+		@if (rows.Count > 0)
+		{
+			<div class="quote-band__quote">
+				@await Html.PartialAsync("_BlockLabel")
+				<p class="quote-band__text">@(Model.Value<string>("quote"))</p>
+				@if (Model.Value<string>("source") is { Length: > 0 } source)
+				{
+					<p class="quote-band__source">@source</p>
+				}
+			</div>
+			@await Html.PartialAsync("_SideLinks", rows)
+		}
+		else
+		{
+			@await Html.PartialAsync("_BlockLabel")
+			<p class="quote-band__text">@(Model.Value<string>("quote"))</p>
+			@if (Model.Value<string>("source") is { Length: > 0 } source)
+			{
+				<p class="quote-band__source">@source</p>
+			}
+		}
+	</div>
+</section>

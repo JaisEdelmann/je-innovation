@@ -1,0 +1,15 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<dynamic>
+@*
+	The small line above a block's heading ("Ydelser"). Rendered by the block itself, as the first
+	child of its text column, which is where the mockup puts it. _Blocks.cshtml passes it in ViewData.
+
+	Pass "label--mint" as BlockLabelVariant on an accent background.
+*@
+@{
+	var label = ViewData["BlockLabel"] as string;
+	var variant = ViewData["BlockLabelVariant"] as string;
+}
+@if (string.IsNullOrWhiteSpace(label) is false)
+{
+	<p class="label@(string.IsNullOrWhiteSpace(variant) ? null : " " + variant)">@label</p>
+}
