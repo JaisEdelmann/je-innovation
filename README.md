@@ -10,8 +10,8 @@ The line is drawn at new templates and new block types: everything else - text, 
 composition of each page, menus, colours, SEO - is changeable in the backoffice.
 
 > **Status:** the stylesheet and markup follow the approved JE Innovation design (theme
-> "Skovgrøn", `je-innovation/_kilde/build.py`), and `ContentAuthor` writes the design's pages. Phone,
-> e-mail, address and CVR are placeholders (`[TELEFON]` and so on), and the three reviews are drafts.
+> "Skovgrøn", `je-innovation/_kilde/build.py`), and `ContentAuthor` writes the design's pages.
+> Phone, e-mail and CVR are filled in; the address is still a placeholder (`[ADRESSE]`), and the three reviews are drafts.
 
 ## Local development
 

@@ -119,11 +119,11 @@ public class ContentAuthor
 
     private void Settings(IContent home)
     {
-        // Placeholders, exactly as the design has them: the real values are not known yet.
-        home.SetValue(SettingsAliases.Phone, "[TELEFON]");
-        home.SetValue(SettingsAliases.Email, "[E-MAIL]");
+        // The address is still a placeholder; phone, e-mail and CVR are JE Innovation's own.
+        home.SetValue(SettingsAliases.Phone, "+45 78791675");
+        home.SetValue(SettingsAliases.Email, "info@jeinnovation.com");
         home.SetValue(SettingsAliases.Address, "[ADRESSE]");
-        home.SetValue(SettingsAliases.Cvr, "[CVR-NR]");
+        home.SetValue(SettingsAliases.Cvr, "30852990");
 
         home.SetValue(SettingsAliases.SiteName, "JE Innovation");
         home.SetValue(SettingsAliases.SiteDescription,
