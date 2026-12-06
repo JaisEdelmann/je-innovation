@@ -56,7 +56,7 @@ public class PolicyPage(IContentService contentService, IContentTypeService cont
                 Section("Formål", "Hvorfor og på hvilket grundlag",
                     "Vi bruger oplysningerne til at besvare jeres henvendelse, udarbejde tilbud og levere de aftalte ydelser. Grundlaget er vores legitime interesse i at besvare henvendelser og — når vi har en aftale — opfyldelse af kontrakten (GDPR art. 6, stk. 1, litra b og f)."),
                 Section("Opbevaring", "Hvor længe",
-                    "Henvendelser, der ikke fører til et samarbejde, sletter vi senest [ANTAL] måneder efter sidste kontakt. Oplysninger, der indgår i regnskabsmateriale, opbevarer vi efter bogføringslovens regler."),
+                    "Henvendelser, der ikke fører til et samarbejde, sletter vi senest 6 måneder efter sidste kontakt. Oplysninger, der indgår i regnskabsmateriale, opbevarer vi efter bogføringslovens regler."),
                 Section("Databehandlere", "Hvor data ligger",
                     "Websitet og dets data hostes på servere i Tyskland, inden for EU. Vi deler kun oplysninger med leverandører, der hjælper os med at drive sitet og virksomheden, og kun under en databehandleraftale. Vi overfører ikke personoplysninger til lande uden for EU/EØS."),
                 Section("Rettigheder", "Jeres rettigheder",
@@ -67,7 +67,7 @@ public class PolicyPage(IContentService contentService, IContentTypeService cont
         [
             new Field("heading", "Cookiepolitik"),
             new Field("text", "Cookies er små tekstfiler, som gemmes i jeres browser. Vi sætter kun nødvendige cookies, indtil I selv har valgt andet. Statistik (Google Analytics) kræver jeres samtykke, og I kan til enhver tid trække det tilbage. Vi bruger ingen marketingcookies."),
-            new Field("note", "Senest opdateret [DATO]."),
+            new Field("note", "Senest opdateret 6. december 2026."),
         ], Settings(label: "Cookies", anchorId: CookieAnchor));
 
         var page = contentService.Create(Name, folder.Key, SiteSchema.DocTypes.Page);

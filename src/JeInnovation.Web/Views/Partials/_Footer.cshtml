@@ -11,13 +11,12 @@
 		.ToArray();
 
 	// "Privatliv": the pages in the Footer-links folder, then the two picked on Forside (from before
-	// the folder), each page once - and the cookie section of the policy, by its anchor.
+	// the folder), each page once. Privacy and cookies share one page, so there is no separate
+	// "Cookiepolitik" link to it.
 	var legalPages = FooterLinks.Pages(home)
 		.Concat(new[] { settings.PrivacyPage, settings.CookiePage }.OfType<IPublishedContent>())
 		.DistinctBy(p => p.Key)
 		.ToArray();
-	var cookieInfo = settings.CookieInfoPage;
-	var cookieUrl = cookieInfo is null ? null : cookieInfo.Url() + "#" + PolicyPage.CookieAnchor;
 }
 <footer class="site-footer">
 	<div class="container site-footer__grid">
@@ -79,10 +78,6 @@
 			{
 				<a href="@legalPage.Url()">@legalPage.Name</a>
 			}
-			@if (cookieUrl is not null)
-			{
-				<a href="@cookieUrl">Cookiepolitik</a>
-			}
 			@* Changing one's mind has to be as easy as giving consent was. *@
 			<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
 		</div>
@@ -93,10 +88,6 @@
 			@foreach (var legalPage in legalPages)
 			{
 				<a href="@legalPage.Url()">@legalPage.Name</a>
-			}
-			@if (cookieUrl is not null)
-			{
-				<a href="@cookieUrl">Cookiepolitik</a>
 			}
 			<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
 		</span>
