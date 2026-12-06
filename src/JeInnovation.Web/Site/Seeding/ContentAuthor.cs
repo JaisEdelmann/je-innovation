@@ -119,10 +119,10 @@ public class ContentAuthor
 
     private void Settings(IContent home)
     {
-        // The address is still a placeholder; phone, e-mail and CVR are JE Innovation's own.
+        // JE Innovation's own contact data.
         home.SetValue(SettingsAliases.Phone, "+45 78791675");
         home.SetValue(SettingsAliases.Email, "info@jeinnovation.com");
-        home.SetValue(SettingsAliases.Address, "[ADRESSE]");
+        home.SetValue(SettingsAliases.Address, "Rislevvej 47, 4700 Næstved");
         home.SetValue(SettingsAliases.Cvr, "30852990");
 
         home.SetValue(SettingsAliases.SiteName, "JE Innovation");

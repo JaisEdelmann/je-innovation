@@ -11,7 +11,7 @@ composition of each page, menus, colours, SEO - is changeable in the backoffice.
 
 > **Status:** the stylesheet and markup follow the approved JE Innovation design (theme
 > "Skovgrøn", `je-innovation/_kilde/build.py`), and `ContentAuthor` writes the design's pages.
-> Phone, e-mail and CVR are filled in; the address is still a placeholder (`[ADRESSE]`), and the three reviews are drafts.
+> Phone, e-mail, address and CVR are filled in, and the three reviews are drafts.
 
 ## Local development
 
