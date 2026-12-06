@@ -1,0 +1,32 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	A head and a row of price cards: what it is ("Opstart"), the amount set large ("Fra 10.000 kr."),
+	the unit beside it ("ekskl. moms") and a line on what is included. Prices are text, written by
+	hand - nothing here is calculated.
+*@
+@{
+	var prices = PageSeo.Rows(Model, "prices").ToArray();
+}
+<div class="container">
+	@await Html.PartialAsync("_SectionHead", Model)
+	<div class="prices">
+		@foreach (var item in prices)
+		{
+			var price = item.Content;
+			<div class="price">
+				<p class="price__label">@(price.Value<string>("label"))</p>
+				<p class="price__amount">
+					<span class="price__value">@(price.Value<string>("amount"))</span>
+					@if (price.Value<string>("unit") is { Length: > 0 } unit)
+					{
+						<span class="price__unit">@unit</span>
+					}
+				</p>
+				@if (price.Value<string>("text") is { Length: > 0 } text)
+				{
+					<p class="price__text">@text</p>
+				}
+			</div>
+		}
+	</div>
+</div>

@@ -1,7 +1,14 @@
 ﻿@{
 	Layout = "master.cshtml";
+
+	// A page that opens with a Hero says where the visitor is in its own dark top; the visible
+	// breadcrumb is only for pages without one. The BreadcrumbList JSON-LD is in the head either way.
+	var opensWithHero = PageSeo.Blocks(Model).FirstOrDefault()?.Content.ContentType.Alias == "heroBlock";
 }
-<main data-screen-label="@Model.Name">
-	@await Html.PartialAsync("_Breadcrumb", PageSeo.Breadcrumb(Model))
+<main id="indhold" data-screen-label="@Model.Name">
+	@if (opensWithHero is false)
+	{
+		@await Html.PartialAsync("_Breadcrumb", PageSeo.Breadcrumb(Model))
+	}
 	@await Html.PartialAsync("_Blocks", Model.Value<BlockListModel>(SiteSchema.Props.Blocks))
 </main>

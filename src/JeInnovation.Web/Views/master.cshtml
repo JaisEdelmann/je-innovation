@@ -1,12 +1,17 @@
 ﻿@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider AssetVersion
 @{
 	var settings = SiteSettings.For(Model);
+
+	// A page that opens with a Hero has the menu lying on top of the hero's dark gradient, so the
+	// two read as one surface. Any other page gets the menu on a dark band of its own.
+	var opensWithHero = PageSeo.Blocks(Model).FirstOrDefault()?.Content.ContentType.Alias == "heroBlock";
 }<!doctype html>
 <html lang="da" style="@settings.Colors.CssVariables">
 <head>
 	@await Html.PartialAsync("_Head")
 </head>
-<body>
+<body class="@(opensWithHero ? "has-hero" : null)">
+	<a class="skip-link" href="#indhold">Gå til indholdet</a>
 	@await Html.PartialAsync("_Header")
 	@RenderBody()
 	@await Html.PartialAsync("_Footer")

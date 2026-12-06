@@ -1,66 +1,49 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @*
-	Two forms. "midt" is a centred heading with a button under it. "kort" is the tinted box: text
-	on the left, button - or the rows ticked in "Links i
-	højre side" - on the right.
+	The invitation most pages end with. Two forms:
+
+	  "kort"  the light panel: on the left the label, a big heading, a text and an arrow link, on the
+	          right the button (dark gradient) and the rows ticked in "Links i højre side" as
+	          outlined pills - "E-mail" shows the address from Forside.
+	  "midt"  a centred heading and text with the button under them.
 *@
 @{
-	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("button");
+	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
+	var button = Model.Value<Umbraco.Cms.Core.Models.Link>("button");
+	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
 	var card = Model.Value<string>("style") == "kort";
 	var buttonText = Model.Value<string>("buttonText");
-	var rows = card
-		? SideLinks.For(Model.Value<IEnumerable<string>>("sideLinks"), SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!))
-		: [];
+	var rows = SideLinks.For(Model.Value<IEnumerable<string>>("sideLinks"), settings);
 }
-@if (card)
-{
-	@* With rows ticked in "Links i højre side" they take the right side, and a button (if any)
-	   moves under the text. *@
-	<div class="container">
-		<div class="cta-card@(rows.Count > 0 ? " cta-card--links" : null)">
-			<div>
-				@await Html.PartialAsync("_BlockLabel")
-				@if (Model.Value<string>("heading") is { Length: > 0 } cardHeading)
-				{
-					<h2 class="h2 cta-card__title">@cardHeading</h2>
-				}
-				@if (Model.Value<string>("text") is { Length: > 0 } cardText)
-				{
-					<p class="cta-card__text">@cardText</p>
-				}
-				@if (rows.Count > 0 && link is not null)
-				{
-					<div style="margin-top: 20px"><a class="btn btn--dark" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a></div>
-				}
-			</div>
-			@if (rows.Count > 0)
+<div class="container">
+	<div class="cta@(card ? null : " cta--centre")">
+		<div class="cta__text">
+			@await Html.PartialAsync("_BlockLabel")
+			@if (Model.Value<string>("heading") is { Length: > 0 } heading)
 			{
-				@await Html.PartialAsync("_SideLinks", rows)
+				<h2 class="cta__title">@heading</h2>
 			}
-			else if (link is not null)
+			@if (Model.Value<string>("text") is { Length: > 0 } text)
 			{
-				<a class="btn btn--dark" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a>
+				<p class="cta__lead">@text</p>
+			}
+			@if (link is not null)
+			{
+				<a class="arrowlink" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))@await Html.PartialAsync("_Arrow")</a>
 			}
 		</div>
-	</div>
-}
-else
-{
-	<div class="container center">
-		@await Html.PartialAsync("_BlockLabel")
-		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+		@if (button is not null || rows.Count > 0)
 		{
-			<h2 class="h2">@heading</h2>
-		}
-		@if (Model.Value<string>("text") is { Length: > 0 } text)
-		{
-			<p class="lead">@text</p>
-		}
-		@if (link is not null)
-		{
-			<div style="margin-top: 28px">
-				<a class="btn btn--outline" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, link.Name))</a>
+			<div class="btn-row">
+				@if (button is not null)
+				{
+					<a class="btn btn--dark btn--lg" href="@button.Url" target="@button.Target" rel="@(button.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(buttonText, button.Name))</a>
+				}
+				@foreach (var row in rows)
+				{
+					<a class="btn btn--outline btn--lg" href="@row.Href" target="@(row.External ? "_blank" : null)" rel="@(row.External ? "noopener" : null)" aria-label="@row.Label: @row.Value">@row.Value</a>
+				}
 			</div>
 		}
 	</div>
-}
+</div>

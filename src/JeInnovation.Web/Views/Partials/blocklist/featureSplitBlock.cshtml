@@ -1,0 +1,52 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	The front page's "Synlighed": a head, then one wide white card - on the left an illustration (or
+	an image) on the dark gradient, on the right two or three columns, each with a small pill
+	("SEO"), a heading, a text and a list of points.
+*@
+@{
+	var columns = PageSeo.Rows(Model, "columns").ToArray();
+	var illustration = Model.Value<string>("illustration");
+	var hasIllustration = string.IsNullOrWhiteSpace(illustration) is false && illustration != "ingen";
+	var image = Model.Value<MediaWithCrops>("image");
+}
+<div class="container">
+	@await Html.PartialAsync("_SectionHead", Model)
+	<article class="split-card">
+		@if (hasIllustration || image is not null)
+		{
+			<div class="split-card__visual">
+				@if (hasIllustration)
+				{
+					@await Html.PartialAsync("_Illustration", illustration!)
+				}
+				else
+				{
+					<img src="@image!.GetCropUrl(width: 900)" style="@ImageFocus.Style(image)" alt="@(Model.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+				}
+			</div>
+		}
+		<div class="split-card__columns">
+			@foreach (var item in columns)
+			{
+				var column = item.Content;
+				var bullets = PageSeo.Rows(column, "bullets").ToArray();
+				<div class="split-card__column">
+					@if (column.Value<string>("kicker") is { Length: > 0 } tag)
+					{
+						<p class="tag">@tag</p>
+					}
+					<h3 class="split-card__title">@(column.Value<string>("title"))</h3>
+					@if (column.Value<string>("text") is { Length: > 0 } text)
+					{
+						<p class="split-card__text">@text</p>
+					}
+					@if (bullets.Length > 0)
+					{
+						<div class="split-card__points">@await Html.PartialAsync("_Bullets", (IReadOnlyList<BlockListItem>)bullets)</div>
+					}
+				</div>
+			}
+		</div>
+	</article>
+</div>

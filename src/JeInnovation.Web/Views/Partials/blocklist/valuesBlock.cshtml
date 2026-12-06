@@ -1,20 +1,26 @@
 @inherits UmbracoViewPage<IPublishedElement>
+@*
+	A head and a row of white cards, each a title and a short text - principles, arguments, values.
+	Without a heading over the block, each card's title is the h2; under a heading it is an h3.
+*@
 @{
 	var items = PageSeo.Rows(Model, "items").ToArray();
+	var hasHeading = string.IsNullOrWhiteSpace(Model.Value<string>("heading")) is false;
 }
-<div class="container shell">
-	<div class="shell__aside">
-		@await Html.PartialAsync("_BlockLabel")
-		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
-		{
-			<h2 class="h2">@heading</h2>
-		}
-	</div>
-	<div class="shell__main values">
+<div class="container">
+	@await Html.PartialAsync("_SectionHead", Model)
+	<div class="values@(hasHeading ? null : " values--lead")">
 		@foreach (var item in items)
 		{
 			<div class="value">
-				<h3 class="h3">@(item.Content.Value<string>("title"))</h3>
+				@if (hasHeading)
+				{
+					<h3 class="value__title">@(item.Content.Value<string>("title"))</h3>
+				}
+				else
+				{
+					<h2 class="value__title">@(item.Content.Value<string>("title"))</h2>
+				}
 				<p>@(item.Content.Value<string>("text"))</p>
 			</div>
 		}

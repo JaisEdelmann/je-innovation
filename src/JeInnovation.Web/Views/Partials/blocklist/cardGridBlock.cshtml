@@ -1,40 +1,113 @@
 @inherits UmbracoViewPage<IPublishedElement>
+@*
+	A head (label, heading, text, link) and a row of white cards. Each card can carry an
+	illustration on the dark gradient at the top, a small line above the title ("Kapitel 1 · CMS",
+	"01"), the title, a text and a list of points with a heading of its own.
+
+	  "gitter"  the cards side by side, as many to a row as there is room for
+	  "kaede"   a chain: the cards in one row with an arrow between them, and the round badge
+	            ("DK", "DE") in the corner of each
+
+	Without a heading over the block, each card's title is the h2; under a heading it is an h3.
+*@
 @{
 	var cards = PageSeo.Rows(Model, "cards").ToArray();
-	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+	var chain = Model.Value<string>("layout") == "kaede";
+	var hasHeading = string.IsNullOrWhiteSpace(Model.Value<string>("heading")) is false;
+	var titleTag = hasHeading ? "h3" : "h2";
 }
-<div class="container shell">
-	<div class="shell__aside">
-		@await Html.PartialAsync("_BlockLabel")
-		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
-		{
-			<h2 class="h2">@heading</h2>
-		}
-		@if (Model.Value<string>("text") is { Length: > 0 } text)
-		{
-			<p class="text-muted">@text</p>
-		}
-		@if (link is not null)
-		{
-			<a class="link-arrow" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
-		}
-	</div>
-	<div class="shell__main service-cards">
-		@foreach (var card in cards)
-		{
-			var cardLink = card.Content.Value<Umbraco.Cms.Core.Models.Link>("link");
-			var image = card.Content.Value<MediaWithCrops>("image");
-			<a class="service-card" href="@(cardLink?.Url ?? "#")" target="@cardLink?.Target">
-				@if (image is not null)
+<div class="container">
+	@await Html.PartialAsync("_SectionHead", Model)
+	@if (chain)
+	{
+		<div class="chain">
+			@for (var i = 0; i < cards.Length; i++)
+			{
+				var card = cards[i].Content;
+				if (i > 0)
 				{
-					<img class="img service-card__img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(card.Content.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+					<div class="chain__arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
 				}
-				<span class="service-card__body">
-					<span class="service-card__title">@(card.Content.Value<string>("title"))</span>
-					<span class="service-card__desc">@(card.Content.Value<string>("text"))</span>
-				</span>
-				<svg class="service-card__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-			</a>
-		}
-	</div>
+				<div class="chain__card">
+					<div class="chain__top">
+						<span class="chain__kicker">@(card.Value<string>("kicker"))</span>
+						@if (card.Value<string>("badge") is { Length: > 0 } badge)
+						{
+							<span class="chain__badge">@badge</span>
+						}
+					</div>
+					@if (hasHeading)
+					{
+						<h3 class="chain__title">@(card.Value<string>("title"))</h3>
+					}
+					else
+					{
+						<h2 class="chain__title">@(card.Value<string>("title"))</h2>
+					}
+					@if (card.Value<string>("text") is { Length: > 0 } chainText)
+					{
+						<p>@chainText</p>
+					}
+				</div>
+			}
+		</div>
+	}
+	else
+	{
+		<div class="cards">
+			@foreach (var item in cards)
+			{
+				var card = item.Content;
+				var illustration = card.Value<string>("illustration");
+				var hasIllustration = string.IsNullOrWhiteSpace(illustration) is false && illustration != "ingen";
+				var image = card.Value<MediaWithCrops>("image");
+				var link = card.Value<Umbraco.Cms.Core.Models.Link>("link");
+				var bullets = PageSeo.Rows(card, "bullets").ToArray();
+				var visual = hasIllustration || image is not null;
+
+				<article class="card@(visual ? " card--visual" : null)">
+					@if (hasIllustration)
+					{
+						<div class="card__visual">@await Html.PartialAsync("_Illustration", illustration!)</div>
+					}
+					else if (image is not null)
+					{
+						<div class="card__visual"><img src="@image.GetCropUrl(width: 900)" style="@ImageFocus.Style(image)" alt="@(card.Value<string>("imageAlt") ?? string.Empty)" loading="lazy"></div>
+					}
+					<div class="card__body">
+						@if (card.Value<string>("kicker") is { Length: > 0 } kicker)
+						{
+							<p class="card__kicker">@kicker</p>
+						}
+						@if (titleTag == "h3")
+						{
+							<h3 class="card__title">@(card.Value<string>("title"))</h3>
+						}
+						else
+						{
+							<h2 class="card__title">@(card.Value<string>("title"))</h2>
+						}
+						@if (card.Value<string>("text") is { Length: > 0 } cardText)
+						{
+							<p class="card__text">@cardText</p>
+						}
+						@if (bullets.Length > 0)
+						{
+							<div class="card__points">
+								@if (card.Value<string>("bulletsLabel") is { Length: > 0 } bulletsLabel)
+								{
+									<p class="card__points-label">@bulletsLabel</p>
+								}
+								@await Html.PartialAsync("_Bullets", (IReadOnlyList<BlockListItem>)bullets)
+							</div>
+						}
+						@if (link is not null)
+						{
+							<a class="arrowlink card__link" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@link.Name@await Html.PartialAsync("_Arrow")</a>
+						}
+					</div>
+				</article>
+			}
+		</div>
+	}
 </div>

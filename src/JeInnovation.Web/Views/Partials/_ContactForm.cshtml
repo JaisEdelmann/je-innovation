@@ -1,0 +1,33 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	==========================================================================================
+	PLACEHOLDER - THE CONTACT FORM IS NOT BUILT YET.
+
+	The enquiry form (Navn, Virksomhed, E-mail, Telefon, "Hvad skal jeres nye website kunne?",
+	"Send forespørgsel") is being built separately. Replace this file with the real form; nothing
+	else needs to change - the Kontakt block renders whatever this partial renders, under the
+	heading "Send en forespørgsel".
+
+	Until then it says so, and points to the e-mail and phone from the Forside node, so a visitor
+	is never left with a form that does nothing.
+	==========================================================================================
+*@
+@{
+	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
+	var phoneHref = settings.Phone?.Replace(" ", string.Empty);
+}
+<div class="form-placeholder" data-contact-form-placeholder>
+	<p class="form-placeholder__title">Kontaktformularen er på vej</p>
+	<p>
+		Indtil den er klar, kan I skrive
+		@if (settings.Email is not null)
+		{
+			<text>til <a href="mailto:@settings.Email">@settings.Email</a></text>
+		}
+		@if (phoneHref is not null)
+		{
+			<text> eller ringe på <a href="tel:@phoneHref">@settings.Phone</a></text>
+		}
+		— så vender vi tilbage inden for én arbejdsdag.
+	</p>
+</div>

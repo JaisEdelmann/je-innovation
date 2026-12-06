@@ -7,10 +7,11 @@
 	// `dotnet build` and still fail on the first real request, which is how this line was found.
 	Context.Response.StatusCode = 404;
 }
-<main data-screen-label="Siden findes ikke">
+<main id="indhold" data-screen-label="Siden findes ikke">
 	@* Every page needs exactly one h1, and a 404 built from blocks has no hero to provide it. *@
-	<section class="section" style="padding-top: 32px">
-		<div class="container" style="max-width: 820px">
+	<section class="section notfound">
+		<div class="container">
+			<p class="eyebrow">Fejl 404</p>
 			<h1 class="h1">@Model.Name</h1>
 		</div>
 	</section>

@@ -1,12 +1,19 @@
 @inherits UmbracoViewPage<IPublishedElement>
+@*
+	A button row in a Hero. The styles, as the design has them on the dark gradient:
+	  mint     the light pill (white into the light accent) - the main action
+	  lys      the outlined light pill - the second action
+	  moerk    the dark gradient pill - for a light background
+	  outline  the outlined dark pill - for a light background
+*@
 @{
 	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
 	var style = Model.Value<string>("style") switch
 	{
 		"outline" => "btn btn--outline",
 		"moerk" => "btn btn--dark",
-		"lys" => "btn btn--outline-light",
-		_ => "btn btn--mint",
+		"lys" => "btn btn--ghost",
+		_ => "btn btn--light",
 	};
 }
 @if (link is not null)

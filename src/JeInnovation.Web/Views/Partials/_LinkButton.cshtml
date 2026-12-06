@@ -1,7 +1,6 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @*
-	The single "button" field a block can carry: a link plus its own text. Rendered as the outline
-	button the mockup uses inside showcases and CTAs.
+	The single "button" field a block can carry: a link plus its own text, as the dark gradient pill.
 *@
 @{
 	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("button");
@@ -9,7 +8,7 @@
 }
 @if (link is not null)
 {
-	<div style="margin-top: 28px">
-		<a class="btn btn--outline" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(text, link.Name))</a>
+	<div class="btn-row">
+		<a class="btn btn--dark btn--lg" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(text, link.Name))</a>
 	</div>
 }

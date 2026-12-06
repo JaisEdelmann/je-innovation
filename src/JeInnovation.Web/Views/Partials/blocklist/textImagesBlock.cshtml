@@ -1,7 +1,10 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @*
-	The mockup's ".split" intro section: a label, a heading, text, and one to three images beside it.
-	It can open a page (carrying the h1 and, if ticked, the contact rows) or introduce a section.
+	A label, a heading, a text and one to three images beside it - or, without images, the text alone
+	in a readable column. It can open a page (heading level h1) or introduce a section.
+
+	"Vis kontaktoplysninger" adds the e-mail, phone, address and CVR from the Forside node under the
+	text - never typed twice.
 *@
 @{
 	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
@@ -25,56 +28,44 @@
 			@switch (level)
 			{
 				case "h1":
-					<h1 class="h1" style="margin-top: 20px">@heading</h1>
+					<h1 class="h1">@heading</h1>
 					break;
 				case "h3":
-					<h3 class="h2">@heading</h3>
+					<h3 class="h3">@heading</h3>
 					break;
 				default:
-					<h2 class="h1" style="margin-top: 20px">@heading</h2>
+					<h2 class="h2">@heading</h2>
 					break;
 			}
 		}
-		@(Model.Value<IHtmlEncodedString>("text"))
+		<div class="rte">@(Model.Value<IHtmlEncodedString>("text"))</div>
 
 		@if (Model.Value<bool>("showContactRows"))
 		{
-			<div class="contact-rows">
-				@if (phoneHref is not null)
-				{
-					<a class="contact-row" href="tel:@phoneHref">
-						<span><span class="label">Ring</span><span class="contact-row__value">@settings.Phone</span></span>
-						@await Html.PartialAsync("_Arrow")
-					</a>
-				}
+			<dl class="contact__list">
 				@if (settings.Email is not null)
 				{
-					<a class="contact-row" href="mailto:@settings.Email">
-						<span><span class="label">Skriv</span><span class="contact-row__value">@settings.Email</span></span>
-						@await Html.PartialAsync("_Arrow")
-					</a>
+					<div><dt>E-mail</dt><dd class="is-big"><a href="mailto:@settings.Email">@settings.Email</a></dd></div>
 				}
-				@if (settings.InstagramUrl is not null)
+				@if (phoneHref is not null)
 				{
-					<a class="contact-row" href="@settings.InstagramUrl" target="_blank" rel="noopener">
-						<span><span class="label">Instagram</span><span class="contact-row__value">@(settings.InstagramHandle ?? "Instagram")</span></span>
-						@await Html.PartialAsync("_Arrow")
-					</a>
+					<div><dt>Telefon</dt><dd class="is-big"><a href="tel:@phoneHref">@settings.Phone</a></dd></div>
 				}
-				@if (settings.FacebookUrl is not null)
+				@if (settings.FullAddress is not null)
 				{
-					<a class="contact-row" href="@settings.FacebookUrl" target="_blank" rel="noopener">
-						<span><span class="label">Facebook</span><span class="contact-row__value">@(settings.SiteName ?? "Facebook")</span></span>
-						@await Html.PartialAsync("_Arrow")
-					</a>
+					<div><dt>Adresse</dt><dd>@settings.FullAddress</dd></div>
 				}
-			</div>
+				@if (settings.Cvr is not null)
+				{
+					<div><dt>CVR</dt><dd>@settings.Cvr</dd></div>
+				}
+			</dl>
 		}
 
 		@if (link is not null)
 		{
-			<div style="margin-top: 28px">
-				<a class="btn btn--mint btn--lg" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("buttonText"), link.Name))</a>
+			<div class="btn-row">
+				<a class="btn btn--dark btn--lg" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("buttonText"), link.Name))</a>
 			</div>
 		}
 	</div>

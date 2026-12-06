@@ -2,16 +2,17 @@
 
 Website for **JE Innovation**, a Danish web agency that builds websites on Umbraco and hosts them in
 Germany. It is an **Umbraco 17** site on .NET 10 with SQLite, running as a single Docker container:
-a front page and ordinary pages that the editor **composes from fourteen blocks**, a Danish 404 page,
+a front page and ordinary pages that the editor **composes from seventeen blocks**, a Danish 404 page,
 a seeded cookie- and privacy-policy page, the company's own data entered once on the front page node,
 and five colour pickers that restyle the whole site.
 
 The line is drawn at new templates and new block types: everything else - text, images, the
 composition of each page, menus, colours, SEO - is changeable in the backoffice.
 
-> **Status:** the code is a generic, block-based starting point. The stylesheet and markup still carry
-> the previous design and are due to be restyled, and JE Innovation's own content has not been
-> written yet (see "How content gets into a fresh install").
+> **Status:** the stylesheet and markup follow the approved JE Innovation design (theme
+> "Skovgrøn", `je-innovation/_kilde/build.py`), and `ContentAuthor` writes the design's pages. Phone,
+> e-mail, address and CVR are placeholders (`[TELEFON]` and so on), the three reviews are drafts, and
+> the contact form on Kontakt is a marked placeholder (`Views/Partials/_ContactForm.cshtml`).
 
 ## Local development
 
@@ -43,24 +44,24 @@ ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:8080 \
 |---|---|
 | Page templates (Razor): `home`, `page`, `notFoundPage` | `src/JeInnovation.Web/Views/*.cshtml` |
 | Layout, header, footer, breadcrumb, block wrapper | `Views/Partials/` |
-| The fourteen blocks, one partial each | `Views/Partials/blocklist/<blockAlias>.cshtml` |
+| The seventeen blocks, one partial each | `Views/Partials/blocklist/<blockAlias>.cshtml` |
 | Backoffice field editors (plain JS, no build) | `wwwroot/App_Plugins/JeSeo/` — the SEO fields' live character count |
 | Google Analytics / Tag Manager and the cookie popup | `Site/Analytics/`, `Views/Partials/_Consent.cshtml`, the consent block in `site.js`; the ID goes on Forside → "Statistik og cookies". The consent cookie is `je_samtykke`; `CookieCatalog` lists every cookie, and the Cookieoversigt block renders that list |
 | What each block is called in the backoffice list | `Site/Blocks/BlockEditorLabels.cs` |
 | Images crop around the editor's focal point | `Site/ImageFocus.cs` — a test keeps every image slot using it |
 | CSS / JS | `wwwroot/css/site.css`, `wwwroot/js/site.js` (no build step, no dependencies) |
-| Self-hosted font | `wwwroot/fonts/plus-jakarta-sans-{latin,latin-ext}.woff2` |
+| Self-hosted fonts (Inter for text, Inter Tight for headings) | `wwwroot/fonts/inter{,-tight}-{latin,latin-ext}.woff2` |
 | Colours | Forside → "Udseende": five pickers at the top. `Site/Theme/ColorPalette.cs` mixes every other shade from them (pushing text dark enough to read) and `master.cshtml` writes them onto `<html>`; the colour block in `site.css` is the fallback — a test compares the two |
 | Document types, element types, data types | `Site/Seeding/SiteSeedHandler.cs` + `DocTypeBuilder.cs` + `SiteSchema.cs` |
 | The company's own data, read once | `Site/Settings/SiteSettings.cs` + `SettingsAliases.cs` |
 | SEO/GEO: inheritance, JSON-LD (`ProfessionalService` + `Organization` on the front page, breadcrumbs and FAQ elsewhere), robots, llms.txt | `Site/Seo/` |
 | `sitemap.xml`: generated from the published tree — the front page, the menu pages (same rules as the header), the pages under them and the Footer-links pages, never the 404 page, hidden pages or nodes without a template; 404 while indexing is off | `Site/Seo/Sitemap.cs` (rules) + `DiscoveryEndpoints.MapSitemapXml` |
 | Footer links (privatlivspolitik and the like, with short URLs) | `Site/FooterLinks.cs`; the "Footer-links" folder under Forside |
-| One-off content author (empty skeleton, see below) | `Site/Seeding/ContentAuthor.cs` + `BlockJson.cs` |
+| One-off content author (the design's pages, see below) | `Site/Seeding/ContentAuthor.cs` + `BlockJson.cs` |
 
-**The blocks:** Hero, Tekst & billeder, Showcase, Kortgitter, Citatbånd, Billedbånd, Anmeldelser
-(typed-in quotes with name and company/role), Galleri, Tidslinje, Værdier, FAQ, Ankermenu,
-Opfordring and Cookieoversigt.
+**The blocks:** Hero, Tekst & billeder, Showcase, Delt kort, Kortgitter, Priskort, Citatbånd,
+Billedbånd, Anmeldelser (typed-in quotes with name and company/role, shown as a carousel), Galleri,
+Tidslinje, Værdier, FAQ, Ankermenu, Kontakt, Opfordring and Cookieoversigt.
 
 **Identifiers are English, content is Danish.** Document type and property aliases, template
 aliases, view filenames, C# members: English (`home`, `heroBlock`, `hideFromNavigation`).
@@ -72,7 +73,7 @@ the URLs they produce, all copy, and the backoffice captions of document types a
 name and description, the title template and the default share image live only on the **Forside**
 node's settings tabs, and everything reaches them through `SiteSettings`. Tests enforce it: no view
 may read one of those aliases as a string literal, and the blocks that show contact data (Tekst &
-billeder, Citatbånd, Opfordring) may not declare a field for any of it.
+billeder, Citatbånd, Opfordring, Kontakt) may not declare a field for any of it.
 
 **Booleans are phrased as "hide" flags** (`hideRule`, `hideFromNavigation`, `hideFromSearch`).
 Umbraco has no dependable per-property default, so an unchecked box has to mean the designed
@@ -84,12 +85,12 @@ behaviour.
    yet**, so today the schema and the skeleton come entirely from the seeder.
 2. **The seeder** (`SiteSeedHandler`) runs afterwards and is idempotent. It ensures the schema,
    recreates the fixed-GUID skeleton nodes (`notFoundPage`, and the Footer-links folder with the
-   cookie- and privacy-policy page) when they are missing, and restores media files from a
-   `seed-assets/` folder when one exists (there is none in this repo yet). **It never authors a
+   cookie- and privacy-policy page) when they are missing, and restores media files from the
+   `seed-assets/` folder (the reference screenshots). **It never authors a
    page's blocks.**
 3. **`ContentAuthor`**, behind `Site:AuthorMockupContent=true`, is where JE Innovation's own pages
-   are to be written in code, so a snapshot can be exported from a real install. It is an empty
-   skeleton today (a TODO), and runs only on an install with no content at all.
+   are written in code (Forside, Referencer, Ydelser, Arbejdsmetode, Teknologi, Kontakt), so a
+   snapshot can be exported from a real install. It runs only on an install with no content at all.
 
 Once a snapshot exists, a change to the seeder alone will not show up on an install that already has
 content — re-export uSync and commit the result, or add the change as an idempotent "ensure" step.
@@ -123,9 +124,10 @@ meantime.
 
 ## Follow-ups
 
-- **Restyle** `site.css` and the markup for JE Innovation; the stylesheet still contains rules for
-  the previous design's removed features, which can go with the restyle.
-- **Write the content** in `ContentAuthor` (or in the backoffice) and export the first snapshot.
+- **The contact form** on Kontakt: replace `Views/Partials/_ContactForm.cshtml`.
+- **Real values** for phone, e-mail, address and CVR on Forside, the customers' own review quotes,
+  ChaiChai Studio's address, and "[ANTAL]"/"[DATO]" in the privacy policy.
+- **Export the first uSync snapshot** from a container install.
 - **The "Arvede værdier" panel** on the "Søgning og AI" tab. `SeoResolver.Explain` is its engine,
   written and tested; surfacing it is another plain-JS property editor in `wwwroot/App_Plugins/`, fed
   by a small management API endpoint over `Explain`.

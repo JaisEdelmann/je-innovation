@@ -34,6 +34,66 @@
     }
   }
 
+  /* ---------- Mega-menu (fx Ydelser) ----------
+     Knappen i menuen åbner kortene under headeren. Lukkes med Escape, ved klik udenfor,
+     når musen forlader menuen, eller når en anden åbnes. */
+  var megaButtons = document.querySelectorAll('[data-mega-open]');
+  if (megaButtons.length) {
+    var openMega = null;
+    var closeMega = function (focusButton) {
+      if (!openMega) return;
+      var panel = document.getElementById(openMega.getAttribute('aria-controls'));
+      if (panel) panel.hidden = true;
+      openMega.setAttribute('aria-expanded', 'false');
+      if (focusButton) openMega.focus();
+      openMega = null;
+    };
+    megaButtons.forEach(function (button) {
+      var panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (!panel) return;
+      button.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var wasOpen = openMega === button;
+        closeMega(false);
+        if (wasOpen) return;
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        openMega = button;
+      });
+      panel.addEventListener('mouseleave', function () { closeMega(false); });
+      panel.addEventListener('click', function (e) { e.stopPropagation(); });
+    });
+    document.addEventListener('click', function () { closeMega(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMega(true);
+    });
+  }
+
+  /* ---------- Karrusel (anmeldelser) ----------
+     Uden JavaScript står alle citater under hinanden. Her vises ét ad gangen med pile og
+     prikker; skiftet læses op (aria-live på sporet). */
+  document.querySelectorAll('[data-carousel]').forEach(function (carousel) {
+    var slides = carousel.querySelectorAll('[data-slide]');
+    var controls = carousel.querySelector('[data-carousel-controls]');
+    if (slides.length < 2 || !controls) return;
+    var dots = carousel.querySelectorAll('[data-carousel-dot]');
+    var current = 0;
+    var show = function (index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach(function (slide, i) { slide.hidden = i !== current; });
+      dots.forEach(function (dot, i) {
+        if (i === current) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+    controls.hidden = false;
+    carousel.classList.add('is-carousel');
+    carousel.querySelector('[data-carousel-prev]').addEventListener('click', function () { show(current - 1); });
+    carousel.querySelector('[data-carousel-next]').addEventListener('click', function () { show(current + 1); });
+    dots.forEach(function (dot, i) { dot.addEventListener('click', function () { show(i); }); });
+    show(0);
+  });
+
   /* ---------- Cookie-samtykke (i stil med Cookiebot) ----------
      Popuppet vises for alle, indtil de har valgt. Valget gemmes i en førsteparts-cookie i
      6 måneder som de tilladte kategorier, fx "statistik" eller "nodvendige".

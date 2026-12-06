@@ -1,13 +1,15 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @*
-	The mockup has TWO heroes with different structures, and the stylesheet is written for each:
+	The dark top of a page. The header lies on top of it (body.has-hero), so the two read as one
+	gradient surface.
 
-	  .video-hero   (index.html)   .video-hero__inner is height:100% with justify-content:flex-end,
-	                               so the lead and the buttons must sit in .video-hero__bottom.
-	                               Its heading is h1.display.
-	  .image-hero   (ydelser.html) .image-hero__inner is a space-between row of two columns.
+	  "fuld"  the front page's hero: the pill, a big heading, the lead and the buttons side by side,
+	          and the illustration (or an image) that lies down over the light surface below.
+	  "halv"  a subpage's page head: pill, heading, lead. The first block after it lies up over its
+	          lower edge.
 
-	Reproducing one structure for both is what made the hero text pile up on itself.
+	A video (Medietype "video") plays behind the text instead, with a pause button.
+	"Fremhævet tekst" is the part of the heading set in the light gradient - the end of it, usually.
 *@
 @{
 	var mediaType = Model.Value<string>("mediaType") ?? "billede";
@@ -16,79 +18,67 @@
 	var image = Model.Value<MediaWithCrops>("image");
 	var useVideo = mediaType == "video" && video is not null;
 	var half = Model.Value<string>("height") == "halv";
+	var illustration = Model.Value<string>("illustration");
+	var hasIllustration = string.IsNullOrWhiteSpace(illustration) is false && illustration != "ingen";
 
 	var kicker = Model.Value<string>("kicker");
 	var heading = Model.Value<string>("heading");
+	var highlight = Model.Value<string>("headingHighlight");
 	var text = Model.Value<string>("text");
 	var buttons = PageSeo.Rows(Model, "buttons").ToArray();
 	var alt = Model.Value<string>("imageAlt") ?? string.Empty;
+	var hasFigure = half is false && useVideo is false && (hasIllustration || image is not null);
 }
-@if (useVideo)
-{
-	<section class="video-hero@(half ? " is-half" : null)" aria-label="@(kicker ?? "Intro")">
-		<video data-hero-video src="@video!.Url()" poster="@poster?.GetCropUrl(width: 1600)" autoplay muted loop playsinline aria-hidden="true"></video>
-		<div class="container video-hero__inner">
-			@await Html.PartialAsync("_BlockLabel")
-			@if (string.IsNullOrWhiteSpace(kicker) is false)
-			{
-				<p class="video-hero__kicker">@kicker</p>
-			}
-			@if (string.IsNullOrWhiteSpace(heading) is false)
-			{
-				<h1 class="display">@heading</h1>
-			}
-			<div class="video-hero__bottom">
-				<div class="video-hero__text">
-					@if (string.IsNullOrWhiteSpace(text) is false)
-					{
-						<p class="video-hero__lead">@text</p>
-					}
-				</div>
-				<div class="btn-row">
-					@foreach (var button in buttons)
-					{
-						@await Html.PartialAsync("_Button", button.Content)
-					}
-					<button class="video-hero__pause" type="button" data-video-toggle aria-label="Sæt video på pause">
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-					</button>
-				</div>
-			</div>
-		</div>
-	</section>
-}
-else
-{
-	<section class="image-hero@(half ? " is-half" : null)" aria-label="@(kicker ?? "Intro")">
-		@if (image is not null)
+<section class="hero @(half ? "hero--page" : "hero--full")@(useVideo ? " hero--video" : null)@(hasFigure ? " hero--figure" : null)" aria-label="@(FallbackText.First(kicker, "Intro"))">
+	@if (useVideo)
+	{
+		<video class="hero__video" data-hero-video src="@video!.Url()" poster="@poster?.GetCropUrl(width: 1600)" autoplay muted loop playsinline aria-hidden="true"></video>
+	}
+	<div class="container hero__inner">
+		@if (string.IsNullOrWhiteSpace(kicker) is false)
 		{
-			<img src="@image.GetCropUrl(width: 1600)" style="@ImageFocus.Style(image)" alt="@alt">
+			<p class="eyebrow eyebrow--pill">@kicker</p>
 		}
-		<div class="container image-hero__inner">
-			<div style="max-width: 720px">
-				@await Html.PartialAsync("_BlockLabel")
-				@if (string.IsNullOrWhiteSpace(kicker) is false)
+		@if (string.IsNullOrWhiteSpace(heading) is false)
+		{
+			<h1 class="hero__title">@Highlight.Render(heading, highlight)</h1>
+		}
+		@if (string.IsNullOrWhiteSpace(text) is false || buttons.Length > 0 || useVideo)
+		{
+			<div class="hero__row">
+				@if (string.IsNullOrWhiteSpace(text) is false)
 				{
-					<p class="video-hero__kicker">@kicker</p>
+					<p class="hero__lead">@text</p>
 				}
-				@if (string.IsNullOrWhiteSpace(heading) is false)
+				@if (buttons.Length > 0 || useVideo)
 				{
-					<h1 class="h1">@heading</h1>
+					<div class="btn-row">
+						@foreach (var button in buttons)
+						{
+							@await Html.PartialAsync("_Button", button.Content)
+						}
+						@if (useVideo)
+						{
+							<button class="hero__pause" type="button" data-video-toggle aria-label="Sæt video på pause">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+							</button>
+						}
+					</div>
 				}
 			</div>
-			@if (string.IsNullOrWhiteSpace(text) is false || buttons.Length > 0)
-			{
-				<div style="max-width: 360px">
-					@if (string.IsNullOrWhiteSpace(text) is false)
-					{
-						<p style="margin: 0 0 20px">@text</p>
-					}
-					@foreach (var button in buttons)
-					{
-						@await Html.PartialAsync("_Button", button.Content)
-					}
-				</div>
-			}
-		</div>
-	</section>
-}
+		}
+		@if (hasFigure)
+		{
+			<div class="hero__figure">
+				@if (hasIllustration)
+				{
+					@await Html.PartialAsync("_Illustration", illustration!)
+				}
+				else
+				{
+					<img class="hero__image" src="@image!.GetCropUrl(width: 1600)" style="@ImageFocus.Style(image)" alt="@alt">
+				}
+			</div>
+		}
+	</div>
+</section>

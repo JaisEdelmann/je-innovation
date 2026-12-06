@@ -1,0 +1,41 @@
+@inherits UmbracoViewPage<IPublishedElement>
+@*
+	The head most blocks open with: the label and the heading on the left, a short text (and an
+	arrow link) on the right, both standing on the same baseline. With no text the heading takes the
+	full width and is set a little larger, as the front page's story has it. Reads the block's own
+	"heading", "headingHighlight", "text", "link" and "linkText" - whichever of them it has.
+*@
+@{
+	var heading = Model.HasProperty("heading") ? Model.Value<string>("heading") : null;
+	var highlight = Model.HasProperty("headingHighlight") ? Model.Value<string>("headingHighlight") : null;
+	var text = Model.HasProperty("text") ? Model.Value<string>("text") : null;
+	var link = Model.HasProperty("link") ? Model.Value<Umbraco.Cms.Core.Models.Link>("link") : null;
+	var linkText = Model.HasProperty("linkText") ? Model.Value<string>("linkText") : null;
+	var label = ViewData["BlockLabel"] as string;
+	var hasAside = string.IsNullOrWhiteSpace(text) is false || link is not null;
+}
+@if (string.IsNullOrWhiteSpace(heading) is false || string.IsNullOrWhiteSpace(label) is false || hasAside)
+{
+	<div class="sechead@(hasAside ? null : " sechead--wide")">
+		<div class="sechead__main">
+			@await Html.PartialAsync("_BlockLabel")
+			@if (string.IsNullOrWhiteSpace(heading) is false)
+			{
+				<h2 class="h2">@Highlight.Render(heading, highlight)</h2>
+			}
+		</div>
+		@if (hasAside)
+		{
+			<div class="sechead__aside">
+				@if (string.IsNullOrWhiteSpace(text) is false)
+				{
+					<p>@text</p>
+				}
+				@if (link is not null)
+				{
+					<a class="arrowlink" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(linkText, link.Name))@await Html.PartialAsync("_Arrow")</a>
+				}
+			</div>
+		}
+	</div>
+}

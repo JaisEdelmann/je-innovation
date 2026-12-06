@@ -1,10 +1,10 @@
 @inherits UmbracoViewPage<IReadOnlyList<SideLinks.Row>>
-@* The rows on the right of a Citatbånd or an Opfordring ("kort"), as ticked in "Links i højre side". *@
+@* The rows on the right of a Citatbånd, as ticked in "Links i højre side". *@
 <div class="side-links">
 	@foreach (var row in Model)
 	{
 		<a class="contact-row" href="@row.Href" target="@(row.External ? "_blank" : null)" rel="@(row.External ? "noopener" : null)">
-			<span><span class="label">@row.Label</span><span class="contact-row__value">@row.Value</span></span>
+			<span><span class="contact-row__label">@row.Label</span><span class="contact-row__value">@row.Value</span></span>
 			@await Html.PartialAsync("_Arrow")
 		</a>
 	}

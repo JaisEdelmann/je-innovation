@@ -1,39 +1,76 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @*
-	An aside, and an ordered list where each item has a period, a
-	heading and a paragraph. An item marked as a quote keeps its heading and sets the text in the
-	mockup's quote style.
+	Steps or sections in order, each with a "Periode / nummer", a heading, a text and - for a phase -
+	what it ends with ("Leverance").
+
+	  "faser"   a white card per step: the number in a dark circle, the heading, the text and the
+	            deliverable as a small pill (Arbejdsmetode)
+	  "afsnit"  one white card with a row per section: the label in small capitals on the left, the
+	            heading and the text on the right (the privacy policy). A Cookieoversigt placed right
+	            after joins the same card.
+
+	An item marked as a quote sets its text in the quote style.
 *@
 @{
 	var items = PageSeo.Rows(Model, "items").ToArray();
+	var sections = Model.Value<string>("layout") == "afsnit";
+	var hasHeading = string.IsNullOrWhiteSpace(Model.Value<string>("heading")) is false;
 }
-<div class="container shell">
-	<div class="shell__aside">
-		@await Html.PartialAsync("_BlockLabel")
-		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
-		{
-			<h2 class="h2">@heading</h2>
-		}
-	</div>
-	<ol class="shell__main timeline">
-		@foreach (var item in items)
-		{
-			<li>
-				@if (item.Content.Value<string>("period") is { Length: > 0 } period)
-				{
-					<span class="label">@period</span>
-				}
-				<div>
-					@if (item.Content.Value<string>("heading") is { Length: > 0 } itemHeading)
-					{
-						<h3 class="h3">@itemHeading</h3>
-					}
-					@if (item.Content.Value<string>("text") is { Length: > 0 } text)
-					{
-						<p class="@(item.Content.Value<bool>("isQuote") ? "quote" : null)">@text</p>
-					}
+<div class="container">
+	@await Html.PartialAsync("_SectionHead", Model)
+	@if (sections)
+	{
+		<div class="policy">
+			@foreach (var item in items)
+			{
+				<div class="policy__item">
+					<p class="policy__label">@(item.Content.Value<string>("period"))</p>
+					<div class="policy__content">
+						@if (item.Content.Value<string>("heading") is { Length: > 0 } itemHeading)
+						{
+							if (hasHeading)
+							{
+								<h3 class="policy__title">@itemHeading</h3>
+							}
+							else
+							{
+								<h2 class="policy__title">@itemHeading</h2>
+							}
+						}
+						@if (item.Content.Value<string>("text") is { Length: > 0 } text)
+						{
+							<p class="policy__text@(item.Content.Value<bool>("isQuote") ? " is-quote" : null)">@text</p>
+						}
+					</div>
 				</div>
-			</li>
-		}
-	</ol>
+			}
+		</div>
+	}
+	else
+	{
+		<ol class="phases">
+			@foreach (var item in items)
+			{
+				<li class="phase">
+					<span class="phase__number">@(item.Content.Value<string>("period"))</span>
+					@if (hasHeading)
+					{
+						<h3 class="phase__title">@(item.Content.Value<string>("heading"))</h3>
+					}
+					else
+					{
+						<h2 class="phase__title">@(item.Content.Value<string>("heading"))</h2>
+					}
+					<p class="phase__text@(item.Content.Value<bool>("isQuote") ? " is-quote" : null)">@(item.Content.Value<string>("text"))</p>
+					@if (item.Content.Value<string>("deliverable") is { Length: > 0 } deliverable)
+					{
+						<div class="phase__deliverable">
+							<p class="phase__deliverable-label">Leverance</p>
+							<span class="pill">@deliverable</span>
+						</div>
+					}
+				</li>
+			}
+		</ol>
+	}
 </div>

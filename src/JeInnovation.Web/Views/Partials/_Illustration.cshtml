@@ -1,0 +1,92 @@
+@inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<string>
+@*
+	The drawn illustrations of the design, picked by the editor with an "Illustration" dropdown:
+
+	  cms      the CMS window with the page tree, the fields, the blocks and a live preview (hero)
+	  umbraco  the Umbraco word mark on the dark gradient (a story card)
+	  hosting  Danish visitors to a server in Germany (a story card)
+	  seo      a search result and an AI answer citing the site (the SEO/GEO card)
+
+	They are markup, not pictures, so they follow the colours picked on Forside. Every colour comes
+	from the stylesheet; the text in them is part of the drawing and is hidden from screen readers
+	behind one aria-label.
+*@
+@switch (Model)
+{
+	case "cms":
+		<figure class="ill-cms" aria-label="Illustration: redigering af en side i CMS'et med live forhåndsvisning">
+			<div class="ill-cms__bar" aria-hidden="true"><span></span><span></span><span></span><em>CMS · Indhold · Forside</em></div>
+			<div class="ill-cms__window" aria-hidden="true">
+				<div class="ill-cms__tree">
+					<div class="ill-cms__group">Indhold</div>
+					<div class="ill-cms__node is-root">Forside</div>
+					<div class="ill-cms__node is-active">Ydelser</div>
+					<div class="ill-cms__node">Om os</div>
+					<div class="ill-cms__node">Nyheder</div>
+					<div class="ill-cms__node">Kontakt</div>
+					<div class="ill-cms__group is-gap">Medier</div>
+					<div class="ill-cms__node is-root is-plain">Billeder</div>
+				</div>
+				<div class="ill-cms__editor">
+					<div class="ill-cms__head"><div class="ill-cms__title">Ydelser</div><span class="ill-cms__save">Gem og udgiv</span></div>
+					<div><div class="ill-cms__label">Overskrift</div><div class="ill-cms__field">Det tilbyder vi</div></div>
+					<div><div class="ill-cms__label">Tekst</div><div class="ill-cms__field is-text">Kort introduktion til jeres ydelser, skrevet og rettet af jer selv.</div></div>
+					<div>
+						<div class="ill-cms__label">Blokke</div>
+						<div class="ill-cms__blocks">
+							<div class="ill-cms__block"><span>Hero med billede</span><span>⋮⋮</span></div>
+							<div class="ill-cms__block"><span>Ydelser · 3 kort</span><span>⋮⋮</span></div>
+							<div class="ill-cms__block"><span>Anmeldelser</span><span>⋮⋮</span></div>
+							<div class="ill-cms__add">+ Tilføj blok</div>
+						</div>
+					</div>
+				</div>
+				<div class="ill-cms__preview">
+					<div class="ill-cms__previewbar"><span>Forhåndsvisning</span><span>Desktop · Mobil</span></div>
+					<div class="ill-cms__page">
+						<div class="ill-cms__pagehero"><i class="is-60"></i><i class="is-40"></i></div>
+						<div class="ill-cms__pagebody"><div class="ill-cms__pagetitle">Det tilbyder vi</div><i class="is-92"></i><i class="is-70"></i></div>
+						<div class="ill-cms__pagecards"><i></i><i></i><i></i></div>
+					</div>
+				</div>
+			</div>
+		</figure>
+		break;
+
+	case "umbraco":
+		<div class="ill-pane" role="img" aria-label="Illustration: Umbraco, udviklet i Odense, Danmark">
+			<div class="ill-pane__top" aria-hidden="true"><span>Content Management System</span><span class="ill-pane__tag">Open source · .NET</span></div>
+			<div aria-hidden="true">
+				<div class="ill-umbraco">Umbraco</div>
+				<div class="ill-pane__note"><span class="dot"></span>Udviklet i Odense, Danmark</div>
+			</div>
+		</div>
+		break;
+
+	case "hosting":
+		<div class="ill-pane" role="img" aria-label="Illustration: jeres besøgende i Danmark, jeres server i Tyskland">
+			<div class="ill-pane__top" aria-hidden="true"><span>Hosting og drift</span><span class="ill-pane__tag">Under GDPR</span></div>
+			<div class="ill-route" aria-hidden="true">
+				<div class="ill-route__end"><div class="ill-route__dot">DK</div><div class="ill-route__label">Jeres besøgende</div></div>
+				<div class="ill-route__line"><span></span></div>
+				<div class="ill-route__end"><div class="ill-route__dot is-big">DE</div><div class="ill-route__label is-strong">Jeres server</div></div>
+			</div>
+		</div>
+		break;
+
+	case "seo":
+		<div class="ill-seo" role="img" aria-label="Illustration: et søgeresultat på Google og et AI-svar, der nævner jeres website som kilde">
+			<div class="ill-seo__result" aria-hidden="true">
+				<div class="ill-seo__meta"><span>Søgeresultat</span><span>Google</span></div>
+				<div class="ill-seo__url">jeres-firma.dk › ydelser</div>
+				<div class="ill-seo__title">Ydelser – Jeres Firma</div>
+				<i class="is-94"></i><i class="is-70"></i>
+			</div>
+			<div class="ill-seo__ai" aria-hidden="true">
+				<div class="ill-seo__meta"><span>AI-svar</span><span>ChatGPT · Perplexity · AI Overviews</span></div>
+				<i class="is-90"></i><i class="is-76"></i><i class="is-52"></i>
+				<div class="ill-seo__source">Kilde: jeres-firma.dk</div>
+			</div>
+		</div>
+		break;
+}

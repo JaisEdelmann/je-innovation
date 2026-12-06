@@ -10,11 +10,15 @@ namespace JeInnovation.Tests;
 public class ColorPaletteTests
 {
     /// <summary>
-    ///     Picks to run the rules against: sand, the three other seasons the site used to ship, and
-    ///     a few a hurried editor might plausibly make.
+    ///     Picks to run the rules against: Skovgrøn, the design's other themes, and a few a hurried
+    ///     editor might plausibly make.
     /// </summary>
     public static readonly TheoryData<string, string, string, string, string, string> Palettes = new()
     {
+        { "skovgrøn", "#FFFFFF", "#0F1F1A", "#8BE6BC", "#F3F7F5", "#1E7A55" },
+        { "dyb blå", "#FFFFFF", "#0B1A33", "#A9BEFF", "#F3F5FA", "#2F5BFF" },
+        { "grafit og orange", "#FFFFFF", "#141414", "#FFB08A", "#F5F5F5", "#C2410C" },
+        { "bordeaux", "#FFFFFF", "#1E1216", "#F6A9BA", "#F8F4F5", "#8C1D33" },
         { "sand", "#F6EFE6", "#2A241E", "#D9AE84", "#EFDFCB", "#74451A" },
         { "mint", "#F6F9F7", "#1E2924", "#8FCDAD", "#E3F3EA", "#2E6B52" },
         { "karamel", "#EADBC8", "#2A2320", "#B8885C", "#D9BF9F", "#55290A" },
@@ -26,14 +30,14 @@ public class ColorPaletteTests
     /// <summary>Every pair the design actually puts on screen.</summary>
     private static readonly (string Fg, string Bg)[] OnScreenPairs =
     [
-        ("ink", "bg"), ("ink-2", "bg"), ("muted", "bg"),
-        ("ink", "mint-tint"), ("ink-2", "mint-tint"), ("muted", "mint-tint"),
-        ("mint-text", "mint-tint"), ("mint-text", "mint"),
-        ("ink", "mint"), ("ink", "mint-bar"),
-        ("mint-deep", "bg"), ("mint-deep", "mint-tint"),
+        ("ink", "bg"), ("body", "bg"), ("muted", "bg"),
+        ("ink", "tint"), ("body", "tint"), ("muted", "tint"),
+        ("acc", "bg"), ("acc", "tint"),
         ("ink", "white"), ("white", "ink"),
-        // The dark surfaces behind a hero video or a full-width image.
-        ("on-dark", "dark"), ("white", "dark"),
+        // The "Book et møde" pill and the badges: dark text on the light accent.
+        ("ink", "acc2"),
+        // The dark hero, the dark sections and the footer.
+        ("white", "hero"), ("white", "deep"), ("acc2", "hero"), ("acc2", "deep"),
     ];
 
     private static ColorPalette Palette(string bg, string text, string accent, string surface, string link) =>
@@ -62,19 +66,19 @@ public class ColorPaletteTests
     [Fact]
     public void AReadablePickIsUsedExactlyAsPicked()
     {
-        var tokens = ColorPalette.Sand.Tokens;
+        var tokens = ColorPalette.Forest.Tokens;
 
-        Assert.Equal("#F6EFE6", tokens["bg"]);
-        Assert.Equal("#2A241E", tokens["ink"]);
-        Assert.Equal("#D9AE84", tokens["mint"]);
-        Assert.Equal("#EFDFCB", tokens["mint-tint"]);
-        Assert.Equal("#74451A", tokens["mint-deep"]);
+        Assert.Equal("#FFFFFF", tokens["bg"]);
+        Assert.Equal("#0F1F1A", tokens["ink"]);
+        Assert.Equal("#8BE6BC", tokens["acc2"]);
+        Assert.Equal("#F3F7F5", tokens["tint"]);
+        Assert.Equal("#1E7A55", tokens["acc"]);
     }
 
     [Fact]
     public void AnUnreadableTextPickIsDarkened()
     {
-        var tokens = Palette("#FFFFFF", "#CCCCCC", "#D9AE84", "#EFDFCB", "#74451A").Tokens;
+        var tokens = Palette("#FFFFFF", "#CCCCCC", "#8BE6BC", "#F3F7F5", "#1E7A55").Tokens;
 
         Assert.NotEqual("#CCCCCC", tokens["ink"]);
         Assert.True(Contrast.Ratio(tokens["ink"], "#FFFFFF") >= 4.5);
@@ -87,11 +91,11 @@ public class ColorPaletteTests
     [InlineData("sand")]
     [InlineData("#12345")]
     [InlineData("#GGGGGG")]
-    public void ABlankOrGarbledFieldFallsBackToSand(string? value)
+    public void ABlankOrGarbledFieldFallsBackToSkovgroen(string? value)
     {
         var palette = ColorPalette.From(value, value, value, value, value);
 
-        Assert.Equal(ColorPalette.Sand, palette);
+        Assert.Equal(ColorPalette.Forest, palette);
     }
 
     [Fact]
@@ -99,15 +103,15 @@ public class ColorPaletteTests
     {
         var palette = ColorPalette.From("#ffffff", "nonsense", "#abc", "#E3F3EAFF", null);
 
-        Assert.Equal(new ColorPalette("#FFFFFF", "#2A241E", "#AABBCC", "#E3F3EA", "#74451A"), palette);
+        Assert.Equal(new ColorPalette("#FFFFFF", "#0F1F1A", "#AABBCC", "#E3F3EA", "#1E7A55"), palette);
     }
 
     [Fact]
     public void TheCssVariablesCarryEveryToken()
     {
-        var css = ColorPalette.Sand.CssVariables;
+        var css = ColorPalette.Forest.CssVariables;
 
-        Assert.All(ColorPalette.Sand.Tokens, token => Assert.Contains($"--{token.Key}: {token.Value};", css));
+        Assert.All(ColorPalette.Forest.Tokens, token => Assert.Contains($"--{token.Key}: {token.Value};", css));
         Assert.DoesNotContain("\"", css);
     }
 
@@ -132,8 +136,8 @@ public class ColorPaletteTests
     }
 
     [Fact]
-    public void TheStylesheetFallbackIsTheSandPalette() =>
-        Assert.All(ColorPalette.Sand.Tokens, token => Assert.Contains($"--{token.Key}: {token.Value};", FallbackBlock()));
+    public void TheStylesheetFallbackIsTheSkovgroenPalette() =>
+        Assert.All(ColorPalette.Forest.Tokens, token => Assert.Contains($"--{token.Key}: {token.Value};", FallbackBlock()));
 
     [Fact]
     public void NoColourIsHardCodedOutsideTheFallbackBlock()

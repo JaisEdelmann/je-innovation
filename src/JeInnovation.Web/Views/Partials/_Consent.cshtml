@@ -3,6 +3,7 @@
 	var settings = SiteSettings.For(Model);
 	var tag = settings.GoogleTag;
 	var cookies = CookieCatalog.For(tag);
+	var cookieInfo = settings.CookieInfoPage;
 
 	// Visible from the very first paint until the visitor has chosen: the server knows from the
 	// consent cookie whether she has, so the popup does not wait for site.js - and is still there
@@ -10,68 +11,66 @@
 	var answered = Context.Request.Cookies.ContainsKey(CookieCatalog.ConsentCookie);
 }
 @*
-	The cookie popup, laid out like Cookiebot's: a card at the bottom with a toggle per category,
-	"Vis detaljer" for the cookies in each, and three equal buttons. It is asked before anything but
-	the answer itself is stored, "Afvis alle" is as prominent as "Tillad alle", and nothing from
-	Google is loaded until a category is allowed - site.js builds the tag from data-tag-id only then.
-	It has no close button; "Cookieindstillinger" in the footer brings it back.
+	The cookie popup, as the design draws it: a white card at the bottom centre with the title, the
+	text, a switch per category ("Nødvendige" locked on), "Vis detaljer" for the cookies in each, and
+	three equal buttons. It is asked before anything but the answer itself is stored, "Afvis alle" is
+	as prominent as "Tillad alle", and nothing from Google is loaded until a category is allowed -
+	site.js builds the tag from data-tag-id only then. It has no close button; "Cookieindstillinger"
+	in the footer brings it back.
 
-	The categories and cookies come from CookieCatalog - the popup is the site's whole cookie
-	information, so there is no separate cookie page to keep in step.
+	The categories and cookies come from CookieCatalog - the popup and the cookie policy list the same.
 *@
 <div class="consent" data-consent data-tag-id="@tag?.Id" data-tag-kind="@(tag is { IsTagManager: true } ? "gtm" : "gtag")"
 	 role="dialog" aria-modal="false" aria-labelledby="consent-title" hidden="@answered">
-	<div class="consent__card">
-		<p class="consent__title" id="consent-title">Denne hjemmeside bruger cookies</p>
-		<p class="consent__text">
-			@settings.ConsentText
-			@if (settings.CookieInfoPage is { } cookieInfo)
-			{
-				<a href="@cookieInfo.Url()">Læs mere om cookies</a>
-			}
-		</p>
+	<h2 class="consent__title" id="consent-title">Dette website bruger cookies</h2>
+	<p class="consent__text">
+		@settings.ConsentText
+		@if (cookieInfo is not null)
+		{
+			<text>Læs mere i vores <a href="@(cookieInfo.Url())#@PolicyPage.CookieAnchor">cookiepolitik</a>.</text>
+		}
+	</p>
 
-		<div class="consent__toggles">
-			@foreach (var category in CookieCatalog.Categories)
-			{
-				<label class="consent__toggle">
-					<input type="checkbox" role="switch" data-consent-category="@category.Key"
-						   checked="@category.Locked" disabled="@category.Locked">
-					<span class="consent__switch" aria-hidden="true"></span>
-					<span>@category.Title</span>
-				</label>
-			}
-			<button class="consent__more" type="button" aria-expanded="false" aria-controls="consent-details" data-consent-details>Vis detaljer</button>
-		</div>
+	<div class="consent__toggles">
+		@foreach (var category in CookieCatalog.Categories)
+		{
+			<label class="consent__toggle">
+				<input type="checkbox" role="switch" data-consent-category="@category.Key"
+					   checked="@category.Locked" disabled="@category.Locked">
+				<span class="consent__switch" aria-hidden="true"></span>
+				<span>@category.Title</span>
+			</label>
+		}
+		<button class="consent__more" type="button" aria-expanded="false" aria-controls="consent-details" data-consent-details>Vis detaljer</button>
+	</div>
 
-		<div class="consent__details" id="consent-details" hidden>
-			@foreach (var category in CookieCatalog.Categories)
-			{
-				var inCategory = cookies.Where(c => c.Category == category).ToArray();
-				<section>
-					<p class="consent__details-title">@category.Title <span>(@inCategory.Length)</span></p>
-					<p>@category.Description</p>
-					@if (inCategory.Length == 0)
-					{
-						<p class="consent__none">Vi bruger ingen cookies i denne kategori lige nu.</p>
-					}
-					else
-					{
-						<ul>
-							@foreach (var cookie in inCategory)
-							{
-								<li><code>@cookie.Name</code> · @cookie.Provider · @cookie.Duration – @cookie.Purpose</li>
-							}
-						</ul>
-					}
-				</section>
-			}
-		</div>
+	<div class="consent__details" id="consent-details" hidden>
+		@foreach (var category in CookieCatalog.Categories)
+		{
+			var inCategory = cookies.Where(c => c.Category == category).ToArray();
+			<section>
+				<p class="consent__details-title">@category.Title <span>(@inCategory.Length)</span></p>
+				<p>@category.Description</p>
+				@if (inCategory.Length == 0)
+				{
+					<p class="consent__none">Vi bruger ingen cookies i denne kategori lige nu.</p>
+				}
+				else
+				{
+					<ul>
+						@foreach (var cookie in inCategory)
+						{
+							<li><code>@cookie.Name</code> · @cookie.Provider · @cookie.Duration<span>@cookie.Purpose</span></li>
+						}
+					</ul>
+				}
+			</section>
+		}
+	</div>
 
-		<div class="consent__actions">
-			<button class="btn btn--dark btn--sm" type="button" data-consent-all="nej">Afvis alle</button>
-			<button class="btn btn--outline btn--sm" type="button" data-consent-selected>Tillad valgte</button>
-			<button class="btn btn--dark btn--sm" type="button" data-consent-all="ja">Tillad alle</button>
-		</div>
+	<div class="consent__actions">
+		<button class="btn btn--dark" type="button" data-consent-all="nej">Afvis alle</button>
+		<button class="btn btn--outline" type="button" data-consent-selected>Tillad valgte</button>
+		<button class="btn btn--dark" type="button" data-consent-all="ja">Tillad alle</button>
 	</div>
 </div>

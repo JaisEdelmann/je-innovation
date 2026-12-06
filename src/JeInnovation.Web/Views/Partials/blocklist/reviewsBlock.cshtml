@@ -1,50 +1,84 @@
 @inherits UmbracoViewPage<IPublishedElement>
+@*
+	The quotes, one at a time, centred: the label above, the quote set large between two quotation
+	marks in the accent colour, who said it under it, and arrows and dots to move between them.
+
+	Without JavaScript every quote is shown, one under the other - site.js turns the list into the
+	carousel (data-carousel) and announces each change (aria-live). An optional heading and text go
+	above it; pictures (Billeder) stand in a row under it.
+*@
 @{
 	var reviews = PageSeo.Rows(Model, "reviews").ToArray();
 	var images = Model.Value<IEnumerable<MediaWithCrops>>("images")?.ToArray() ?? [];
 	var link = Model.Value<Umbraco.Cms.Core.Models.Link>("link");
+	var label = ViewData["BlockLabel"] as string;
 }
-<div class="container shell">
-	<div class="shell__aside">
-		@await Html.PartialAsync("_BlockLabel")
-		@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+<div class="container reviews" data-carousel aria-roledescription="karusel" aria-label="@(FallbackText.First(label, Model.Value<string>("heading"), "Anmeldelser"))">
+	@await Html.PartialAsync("_BlockLabel")
+	@if (Model.Value<string>("heading") is { Length: > 0 } heading)
+	{
+		<h2 class="h2 reviews__heading">@heading</h2>
+	}
+	@if (Model.Value<string>("text") is { Length: > 0 } text)
+	{
+		<p class="reviews__intro">@text</p>
+	}
+	@if (reviews.Length > 0)
+	{
+		<div class="reviews__track" aria-live="polite">
+			@for (var i = 0; i < reviews.Length; i++)
+			{
+				var review = reviews[i].Content;
+				var name = review.Value<string>(ReviewAliases.Name);
+				var role = review.Value<string>(ReviewAliases.Role);
+				<figure class="review" data-slide aria-roledescription="anmeldelse" aria-label="@(i + 1) af @reviews.Length">
+					<blockquote><span class="review__mark" aria-hidden="true">“</span>@(review.Value<string>(ReviewAliases.Text))<span class="review__mark" aria-hidden="true">”</span></blockquote>
+					@if (string.IsNullOrWhiteSpace(name) is false || string.IsNullOrWhiteSpace(role) is false)
+					{
+						<figcaption>
+							@if (string.IsNullOrWhiteSpace(name) is false)
+							{
+								<strong>@name</strong>
+							}
+							@if (string.IsNullOrWhiteSpace(name) is false && string.IsNullOrWhiteSpace(role) is false)
+							{
+								<text> · </text>
+							}
+							@role
+						</figcaption>
+					}
+				</figure>
+			}
+		</div>
+		@if (reviews.Length > 1)
 		{
-			<h2 class="h2">@heading</h2>
-		}
-		@if (Model.Value<string>("text") is { Length: > 0 } text)
-		{
-			<p class="text-muted">@text</p>
-		}
-		@if (link is not null)
-		{
-			<a class="link-arrow" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
-		}
-	</div>
-	<div class="shell__main">
-		@if (reviews.Length > 0)
-		{
-			<div class="reviews">
-				@foreach (var review in reviews)
-				{
-					<figure class="review">
-						<blockquote>@(review.Content.Value<string>(ReviewAliases.Text))</blockquote>
-						@{
-							var by = new[] { review.Content.Value<string>(ReviewAliases.Name), review.Content.Value<string>(ReviewAliases.Role) }
-								.Where(part => string.IsNullOrWhiteSpace(part) is false);
-						}
-						<figcaption>@string.Join(" · ", by)</figcaption>
-					</figure>
-				}
+			<div class="reviews__controls" data-carousel-controls hidden>
+				<button class="round-button" type="button" data-carousel-prev aria-label="Forrige anmeldelse">
+					<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+				</button>
+				<div class="reviews__dots">
+					@for (var i = 0; i < reviews.Length; i++)
+					{
+						<button type="button" data-carousel-dot="@i" aria-label="Vis anmeldelse @(i + 1)"><span></span></button>
+					}
+				</div>
+				<button class="round-button" type="button" data-carousel-next aria-label="Næste anmeldelse">
+					<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+				</button>
 			</div>
 		}
-		@if (images.Length > 0)
-		{
-			<div class="work">
-				@foreach (var image in images)
-				{
-					<img class="img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(FallbackText.First(image.Value<string>("altText"), image.Name))" loading="lazy">
-				}
-			</div>
-		}
-	</div>
+	}
+	@if (link is not null)
+	{
+		<a class="reviews__link" href="@link.Url" target="@link.Target" rel="@(link.Target == "_blank" ? "noopener" : null)">@(FallbackText.First(Model.Value<string>("linkText"), link.Name))</a>
+	}
+	@if (images.Length > 0)
+	{
+		<div class="work">
+			@foreach (var image in images)
+			{
+				<img class="img" src="@image.GetCropUrl(width: 700)" style="@ImageFocus.Style(image)" alt="@(FallbackText.First(image.Value<string>("altText"), image.Name))" loading="lazy">
+			}
+		</div>
+	}
 </div>

@@ -3,20 +3,29 @@
 	var home = settings.Root;
 	var phoneHref = settings.Phone?.Replace(" ", string.Empty);
 
-	// The pages in the Footer-links folder, then the two picked on Forside (from before the folder),
-	// each page once.
+	// "Sider": the menu, by the same rules as the header - without the page the menu's round button
+	// already leads to (Kontakt), whose details stand in the "Kontakt" column next to it.
+	var buttonUrl = settings.HeaderButton?.Url;
+	var pages = SiteNavigation.MenuItems(home)
+		.Where(item => buttonUrl is null || string.Equals(item.Url(), buttonUrl, StringComparison.OrdinalIgnoreCase) is false)
+		.ToArray();
+
+	// "Privatliv": the pages in the Footer-links folder, then the two picked on Forside (from before
+	// the folder), each page once - and the cookie section of the policy, by its anchor.
 	var legalPages = FooterLinks.Pages(home)
 		.Concat(new[] { settings.PrivacyPage, settings.CookiePage }.OfType<IPublishedContent>())
 		.DistinctBy(p => p.Key)
 		.ToArray();
+	var cookieInfo = settings.CookieInfoPage;
+	var cookieUrl = cookieInfo is null ? null : cookieInfo.Url() + "#" + PolicyPage.CookieAnchor;
 }
 <footer class="site-footer">
 	<div class="container site-footer__grid">
-		<div>
+		<div class="site-footer__brand">
 			@await Html.PartialAsync("_Logo", home)
 			@if (settings.SiteDescription is not null)
 			{
-				<p class="mt-0" style="margin-top: 18px">@settings.SiteDescription</p>
+				<p>@settings.SiteDescription</p>
 			}
 			@if (settings.InstagramUrl is not null || settings.FacebookUrl is not null)
 			{
@@ -33,37 +42,63 @@
 			}
 		</div>
 
-		@if (settings.FullAddress is not null)
+		@if (pages.Length > 0)
 		{
-			<div>
-				<p class="label">Adresse</p>
-				<p class="mt-0">@settings.Address<br>@settings.PostalCode @settings.City</p>
+			<div class="site-footer__col">
+				<p class="site-footer__title">Sider</p>
+				@foreach (var menuPage in pages)
+				{
+					<a href="@menuPage.Url()">@menuPage.Name</a>
+				}
 			</div>
 		}
 
-		<div>
-			<p class="label">Kontakt</p>
-			@if (phoneHref is not null)
-			{
-				<a href="tel:@phoneHref" style="font-weight: 600; text-decoration: none">@settings.Phone</a><br>
-			}
+		<div class="site-footer__col">
+			<p class="site-footer__title">Kontakt</p>
 			@if (settings.Email is not null)
 			{
-				<a href="mailto:@settings.Email" style="text-decoration: none">@settings.Email</a>
+				<a class="is-plain" href="mailto:@settings.Email">@settings.Email</a>
+			}
+			@if (phoneHref is not null)
+			{
+				<a class="is-plain" href="tel:@phoneHref">@settings.Phone</a>
+			}
+			@if (settings.FullAddress is not null)
+			{
+				<span>@settings.FullAddress</span>
+			}
+			@if (settings.Cvr is not null)
+			{
+				<span>CVR @settings.Cvr</span>
 			}
 		</div>
-	</div>
-	<div class="site-footer__bottom">
-		<div class="container">
-			<span>© @DateTime.Now.Year @settings.SiteName@(settings.Cvr is not null ? $" · CVR {settings.Cvr}" : null)</span>
-			<span style="display: flex; gap: 20px">
-				@foreach (var legalPage in legalPages)
-				{
-					<a href="@legalPage.Url()">@legalPage.Name</a>
-				}
-				@* Changing one's mind has to be as easy as giving consent was. *@
-				<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
-			</span>
+
+		<div class="site-footer__col">
+			<p class="site-footer__title">Privatliv</p>
+			@foreach (var legalPage in legalPages)
+			{
+				<a href="@legalPage.Url()">@legalPage.Name</a>
+			}
+			@if (cookieUrl is not null)
+			{
+				<a href="@cookieUrl">Cookiepolitik</a>
+			}
+			@* Changing one's mind has to be as easy as giving consent was. *@
+			<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
 		</div>
+	</div>
+	<div class="container site-footer__bottom">
+		<span>© @DateTime.Now.Year @settings.SiteName@(settings.Cvr is not null ? $" · CVR {settings.Cvr}" : null)</span>
+		<span class="site-footer__legal">
+			@foreach (var legalPage in legalPages)
+			{
+				<a href="@legalPage.Url()">@legalPage.Name</a>
+			}
+			@if (cookieUrl is not null)
+			{
+				<a href="@cookieUrl">Cookiepolitik</a>
+			}
+			<button class="link-button" type="button" data-consent-open>Cookieindstillinger</button>
+		</span>
 	</div>
 </footer>

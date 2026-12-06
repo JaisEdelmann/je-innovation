@@ -1,9 +1,9 @@
 @inherits Microsoft.AspNetCore.Mvc.Razor.RazorPage<dynamic>
 @*
-	The small line above a block's heading ("Ydelser"). Rendered by the block itself, as the first
-	child of its text column, which is where the mockup puts it. _Blocks.cshtml passes it in ViewData.
+	The small line with a dot above a block's heading ("Fortællingen bag"). Rendered by the block
+	itself, as the first child of its text column. _Blocks.cshtml passes it in ViewData.
 
-	Pass "label--mint" as BlockLabelVariant on an accent background.
+	On the dark hero and dark sections it is a pill: pass "eyebrow--pill" as BlockLabelVariant.
 *@
 @{
 	var label = ViewData["BlockLabel"] as string;
@@ -11,5 +11,5 @@
 }
 @if (string.IsNullOrWhiteSpace(label) is false)
 {
-	<p class="label@(string.IsNullOrWhiteSpace(variant) ? null : " " + variant)">@label</p>
+	<p class="eyebrow@(string.IsNullOrWhiteSpace(variant) ? null : " " + variant)">@label</p>
 }

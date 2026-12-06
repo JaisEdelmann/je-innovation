@@ -1,58 +1,65 @@
 @inherits UmbracoViewPage<IPublishedElement>
 @using JeInnovation.Web.Site.Analytics
 @*
-	The cookies the site actually sets, read from CookieCatalog - the same list the cookie popup's
-	"Vis detaljer" shows - so the policy page can never fall behind the site. Nothing here is typed by
-	the editor except the heading.
+	The cookie policy: the label on the left, the heading, the editor's text, and a table of the
+	cookies the site actually sets, read from CookieCatalog - the same list the cookie popup's
+	"Vis detaljer" shows - so the policy can never fall behind the site. Then the button that brings
+	the popup back, and "Senest opdateret".
+
+	Placed right after a Tidslinje in the "afsnit" form, it joins that card as its last section.
 *@
 @{
 	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
 	var tag = settings.GoogleTag;
 	var cookies = CookieCatalog.For(tag);
+	var label = ViewData["BlockLabel"] as string;
+	var text = FallbackText.First(Model.Value<string>("text"),
+		"Cookies er små tekstfiler, som gemmes i jeres browser. Vi sætter kun nødvendige cookies, indtil I selv har valgt andet, og I kan til enhver tid ændre eller trække jeres samtykke tilbage.");
 }
 <div class="container">
-<div class="prose cookie-list">
-	@await Html.PartialAsync("_BlockLabel")
-	@if (Model.Value<string>("heading") is { Length: > 0 } heading)
-	{
-		<h2 class="h2">@heading</h2>
-	}
-	<p>
-		En cookie er en lille tekstfil, som gemmes i din browser. Vi spørger, før vi sætter andre cookies
-		end den, der husker dit valg, og du kan til enhver tid ændre eller trække dit samtykke tilbage.
-	</p>
-
-	@foreach (var category in CookieCatalog.Categories)
-	{
-		var inCategory = cookies.Where(c => c.Category == category).ToArray();
-		<h3>@category.Title</h3>
-		<p>@category.Description</p>
-		@if (inCategory.Length == 0)
-		{
-			<p>Vi bruger ingen cookies i denne kategori lige nu.</p>
-		}
-		else
-		{
-			<ul>
-				@foreach (var cookie in inCategory)
+	<div class="policy policy--cookies">
+		<div class="policy__item">
+			<p class="policy__label">@label</p>
+			<div class="policy__content">
+				@if (Model.Value<string>("heading") is { Length: > 0 } heading)
 				{
-					<li><code>@cookie.Name</code> · @cookie.Provider · gemmes i @cookie.Duration – @cookie.Purpose</li>
+					<h2 class="policy__title">@heading</h2>
 				}
-			</ul>
+				<p class="policy__text">@text</p>
+				<div class="table-scroll">
+					<table class="cookie-table">
+						<thead>
+							<tr><th scope="col">Kategori</th><th scope="col">Formål</th><th scope="col">Cookies</th><th scope="col">Varighed</th></tr>
+						</thead>
+						<tbody>
+							@foreach (var category in CookieCatalog.Categories)
+							{
+								var inCategory = cookies.Where(c => c.Category == category).ToArray();
+								<tr>
+									<th scope="row">@category.Title</th>
+									<td>@(FallbackText.First(category.Summary, category.Description))</td>
+									<td>@(inCategory.Length == 0 ? "Ingen i øjeblikket" : string.Join(", ", inCategory.Select(c => c.Name)))</td>
+									<td>@(inCategory.Length == 0 ? "–" : string.Join(", ", inCategory.Select(c => c.Duration).Distinct()))</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+				@if (tag is not null)
+				{
+					<p class="policy__text">
+						Statistikken leveres af Google Ireland Limited, og grundlaget er jeres samtykke (databeskyttelsesforordningens
+						artikel 6, stk. 1, litra a). Google Analytics indlæses først, når I har sagt ja, og siger I nej igen,
+						slettes Googles cookies. Oplysningerne kan blive overført til Google LLC i USA, som er certificeret under
+						EU-U.S. Data Privacy Framework.
+					</p>
+				}
+				<div class="btn-row"><button class="btn btn--dark" type="button" data-consent-open>Skift cookieindstillinger</button></div>
+			</div>
+		</div>
+		@if (Model.Value<string>("note") is { Length: > 0 } note)
+		{
+			<p class="policy__note">@note</p>
 		}
-	}
-
-	@if (tag is not null)
-	{
-		<p>
-			Statistikken leveres af Google Ireland Limited, og grundlaget er dit samtykke (databeskyttelsesforordningens
-			artikel 6, stk. 1, litra a). Google Analytics indlæses først, når du har sagt ja, og siger du nej igen,
-			slettes Googles cookies. Oplysningerne kan blive overført til Google LLC i USA, som er certificeret under
-			EU-U.S. Data Privacy Framework. Overførslen sker på grundlag af EU-Kommissionens afgørelse om, at
-			certificerede virksomheder i USA giver en tilstrækkelig beskyttelse.
-		</p>
-	}
-
-	<p><button class="btn btn--dark btn--sm" type="button" data-consent-open>Skift dine cookieindstillinger</button></p>
-</div>
+	</div>
 </div>

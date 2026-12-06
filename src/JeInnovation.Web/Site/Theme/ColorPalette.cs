@@ -4,50 +4,49 @@ namespace JeInnovation.Web.Site.Theme;
 
 /// <summary>
 ///     The five colours the editor picks on the Forside node's "Udseende" tab. Every other shade the
-///     stylesheet uses - lines, hover, the top bar, the dark surfaces - is mixed from these five by
-///     <see cref="Tokens" />, so a new colour never leaves a stray shade of the old one behind.
+///     stylesheet uses - body text, lines, the dark hero gradient, the glow, shadows - is mixed from
+///     these five by <see cref="Tokens" />, so a new colour never leaves a stray shade of the old one behind.
 /// </summary>
-/// <param name="Background">The page itself.</param>
-/// <param name="Text">Headings, body copy and the dark buttons.</param>
-/// <param name="Accent">The top bar, the filled buttons and blocks with the "accent" background.</param>
-/// <param name="Surface">The footer, the quote band and blocks with the "tint" background.</param>
-/// <param name="Link">Links and small highlights.</param>
+/// <param name="Background">The cards and the white parts of the page.</param>
+/// <param name="Text">Headings, body copy and the dark buttons. The dark hero is mixed from it.</param>
+/// <param name="Accent">The light accent: the "Book et møde" pill, highlighted words on the dark hero, badges.</param>
+/// <param name="Surface">The light surface every section sits on.</param>
+/// <param name="Link">Links, dots, bullets and highlighted words on the light surface.</param>
 public record ColorPalette(string Background, string Text, string Accent, string Surface, string Link)
 {
     /// <summary>
-    ///     The summer sand scheme the site started from. What the pickers are filled with, and what a blank or
-    ///     unreadable field falls back to - so a typo produces the approved design, not an unstyled page.
+    ///     "Skovgrøn", the approved JE Innovation scheme. What the pickers are filled with, and what a
+    ///     blank or unreadable field falls back to - so a typo produces the approved design, not an
+    ///     unstyled page.
     /// </summary>
-    public static readonly ColorPalette Sand = new("#F6EFE6", "#2A241E", "#D9AE84", "#EFDFCB", "#74451A");
+    public static readonly ColorPalette Forest = new("#FFFFFF", "#0F1F1A", "#8BE6BC", "#F3F7F5", "#1E7A55");
 
-    /// <summary>Every token <see cref="Tokens" /> defines. Names match the mockup's stylesheet.</summary>
+    /// <summary>Every token <see cref="Tokens" /> defines. Names match the design's theme keys.</summary>
     public static readonly IReadOnlyList<string> TokenNames =
     [
-        "ink", "ink-2", "muted", "line", "line-2", "bg", "white",
-        "mint", "mint-bar", "mint-tint", "mint-line", "mint-deep", "mint-text",
-        "placeholder", "overlay",
-        // The dark surfaces: behind a hero video or a full-width image, where the text turns light.
-        "ink-hover", "dark", "on-dark", "on-dark-line", "on-dark-wash",
+        "bg", "white", "ink", "body", "muted", "line", "tint", "tint-2", "track", "cta",
+        "acc", "acc2", "hero", "deep", "glow", "shadow", "shadow-strong",
+        // White alphas for text, lines and washes on the dark hero and footer.
+        "on-dark-muted", "on-dark-faint", "on-dark-line", "on-dark-border", "on-dark-wash",
     ];
 
     /// <summary>
     ///     The palette the editor's stored values describe. Each field on its own: a blank or
-    ///     unparseable one takes the sand colour, and the rest are kept.
+    ///     unparseable one takes the Skovgrøn colour, and the rest are kept.
     /// </summary>
     public static ColorPalette From(string? background, string? text, string? accent, string? surface, string? link) => new(
-        Rgb.TryParse(background, out var bg) ? bg.Hex : Sand.Background,
-        Rgb.TryParse(text, out var ink) ? ink.Hex : Sand.Text,
-        Rgb.TryParse(accent, out var mint) ? mint.Hex : Sand.Accent,
-        Rgb.TryParse(surface, out var tint) ? tint.Hex : Sand.Surface,
-        Rgb.TryParse(link, out var deep) ? deep.Hex : Sand.Link);
+        Rgb.TryParse(background, out var bg) ? bg.Hex : Forest.Background,
+        Rgb.TryParse(text, out var ink) ? ink.Hex : Forest.Text,
+        Rgb.TryParse(accent, out var acc2) ? acc2.Hex : Forest.Accent,
+        Rgb.TryParse(surface, out var tint) ? tint.Hex : Forest.Surface,
+        Rgb.TryParse(link, out var acc) ? acc.Hex : Forest.Link);
 
     /// <summary>
-    ///     Token name (without the leading <c>--</c>) to CSS value. The <c>mint-*</c> names are accent
-    ///     slots, not colours: they kept their names so the stylesheet's component rules never change.
+    ///     Token name (without the leading <c>--</c>) to CSS value.
     ///     <para>
     ///         Text tokens are pushed darker (or lighter) until they clear WCAG AA on every surface they
     ///         are drawn on, so a picked colour that is too pale to read is corrected rather than shipped.
-    ///         The mix ratios were fitted to the sand scheme.
+    ///         The mix ratios were fitted to the Skovgrøn scheme of the approved design.
     ///     </para>
     /// </summary>
     public IReadOnlyDictionary<string, string> Tokens
@@ -55,46 +54,55 @@ public record ColorPalette(string Background, string Text, string Accent, string
         get
         {
             var bg = Rgb.Parse(Background);
-            var accent = Rgb.Parse(Accent);
             var tint = Rgb.Parse(Surface);
-            var bar = accent.Mix(bg, .28);
 
-            var ink = Rgb.Parse(Text).ReadableOn(bg, Rgb.White, tint, accent, bar);
-            var deep = Rgb.Parse(Link).ReadableOn(bg, tint);
-            var line = bg.Mix(accent, .45);
-            var dark = ink.Mix(bg, .035);
-            var shade = ink.Mix(Rgb.Black, .25);
+            var firstInk = Rgb.Parse(Text).ReadableOn(bg, Rgb.White, tint);
+            var acc = Rgb.Parse(Link).ReadableOn(bg, tint);
+
+            // The dark hero: the text colour with a fifth of the link green in it, kept dark enough
+            // for white text; the deep end of the gradient and the footer are darker still.
+            var hero = firstInk.Mix(acc, .2).ReadableOn(Rgb.White);
+            var deep = hero.Mix(Rgb.Black, .62);
+
+            // The light accent sits on the dark hero (highlighted words) and carries dark text (the pill).
+            var acc2 = Rgb.Parse(Accent).ReadableOn(hero, deep);
+            var ink = firstInk.ReadableOn(bg, Rgb.White, tint, acc2);
+
+            var glow = acc2.Mix(acc, .35);
 
             return new Dictionary<string, string>
             {
-                ["ink-hover"] = ink.Mix(bg, .07).Hex,
-                ["dark"] = dark.Hex,
-                ["on-dark"] = bg.Mix(Rgb.White, .45).ReadableOn(dark).Hex,
-                // White alphas for lines and washes on a dark surface. The same in every palette, but
-                // declared here so the stylesheet has no colour of its own anywhere.
-                ["on-dark-line"] = "rgba(255, 255, 255, .7)",
-                ["on-dark-wash"] = "rgba(255, 255, 255, .1)",
-                ["ink"] = ink.Hex,
-                ["ink-2"] = ink.Mix(bg, .11).ReadableOn(bg, tint).Hex,
-                ["muted"] = ink.Mix(bg, .25).ReadableOn(bg, tint).Hex,
-                ["line"] = line.Hex,
-                ["line-2"] = line.Mix(ink, .1).Hex,
                 ["bg"] = bg.Hex,
                 ["white"] = Rgb.White.Hex,
-                ["mint"] = accent.Hex,
-                ["mint-bar"] = bar.Hex,
-                ["mint-tint"] = tint.Hex,
-                ["mint-line"] = tint.Mix(accent, .48).Hex,
-                ["mint-deep"] = deep.Hex,
-                ["mint-text"] = ink.Mix(deep, .43).ReadableOn(tint, accent).Hex,
-                ["placeholder"] = bg.Mix(accent, .3).Hex,
-                ["overlay"] = $"rgba({shade.R}, {shade.G}, {shade.B}, .45)",
+                ["ink"] = ink.Hex,
+                ["body"] = ink.Mix(bg, .18).ReadableOn(bg, tint).Hex,
+                ["muted"] = ink.Mix(bg, .355).ReadableOn(bg, tint).Hex,
+                ["line"] = tint.Mix(ink, .075).Hex,
+                ["tint"] = tint.Hex,
+                ["tint-2"] = tint.Mix(ink, .022).Hex,
+                ["track"] = tint.Mix(ink, .18).Hex,
+                ["cta"] = tint.Mix(acc2, .08).Hex,
+                ["acc"] = acc.Hex,
+                ["acc2"] = acc2.Hex,
+                ["hero"] = hero.Hex,
+                ["deep"] = deep.Hex,
+                ["glow"] = Rgba(glow, ".30"),
+                ["shadow"] = Rgba(deep, ".45"),
+                ["shadow-strong"] = Rgba(Rgb.Black, ".55"),
+                // The same in every palette, but declared here so the stylesheet has no colour of its own.
+                ["on-dark-muted"] = "rgba(255, 255, 255, .72)",
+                ["on-dark-faint"] = "rgba(255, 255, 255, .55)",
+                ["on-dark-line"] = "rgba(255, 255, 255, .14)",
+                ["on-dark-border"] = "rgba(255, 255, 255, .3)",
+                ["on-dark-wash"] = "rgba(255, 255, 255, .07)",
             };
         }
     }
 
-    /// <summary>The tokens as the body of a <c>style</c> attribute: <c>--ink: #2A241E; --bg: …</c>.</summary>
+    /// <summary>The tokens as the body of a <c>style</c> attribute: <c>--ink: #0F1F1A; --bg: …</c>.</summary>
     public string CssVariables => string.Join(" ", Tokens.Select(t => $"--{t.Key}: {t.Value};"));
+
+    private static string Rgba(Rgb colour, string alpha) => $"rgba({colour.R}, {colour.G}, {colour.B}, {alpha})";
 }
 
 /// <summary>An sRGB colour, 0-255 per channel.</summary>

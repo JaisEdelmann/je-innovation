@@ -1,6 +1,6 @@
 ﻿@{
 	Layout = "master.cshtml";
 }
-<main data-screen-label="Forside">
+<main id="indhold" data-screen-label="Forside">
 	@await Html.PartialAsync("_Blocks", Model.Value<BlockListModel>(SiteSchema.Props.Blocks))
 </main>
