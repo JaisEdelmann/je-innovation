@@ -1077,6 +1077,12 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 .faq__item summary { cursor: pointer; padding: 20px 0; font-family: var(--font-head); font-size: 20px; font-weight: 500; }
 .faq__answer { padding-bottom: 20px; color: var(--body); line-height: 1.7; }
 
+/* On the dark gradient (the service pages' questions): light lines, the top one white, muted answers. */
+.section--accent .faq__item { border-bottom-color: var(--on-dark-line); }
+.section--accent .faq__item:first-child { border-top-color: var(--white); }
+.section--accent .faq__answer { color: var(--on-dark-muted); }
+.section--accent .faq__item summary:focus-visible { outline: 2px solid var(--acc2); outline-offset: 6px; }
+
 .insta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .insta-grid .img { aspect-ratio: 1; }
 .insta-quote {

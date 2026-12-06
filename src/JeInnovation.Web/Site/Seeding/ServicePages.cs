@@ -36,7 +36,19 @@ public class ServicePages(
     /// <summary>Set once the "Andre ydelser" grid has been taken off the pages already written.</summary>
     public const string NoOtherServicesKey = "JeInnovation.Seed.ServicePages.NoOtherServices";
 
+    /// <summary>Set once the pages written before the review (2026-12-07) have been rewritten from <see cref="All" />.</summary>
+    public const string ReviewedKey = "JeInnovation.Seed.ServicePages.Reviewed";
+
     public sealed record CaseRef(string Anchor, string Media, string Name, string Industry, string Delivery, string Text);
+
+    /// <summary>The head of the four steps: its heading and the line beside it.</summary>
+    public sealed record Process(string Heading, string Text);
+
+    /// <summary>
+    ///     A section in place of a reference: "fakta" is text with a list of facts beside it,
+    ///     "kort" is a head with one card per item.
+    /// </summary>
+    public sealed record Section(string Kind, string Label, string Heading, string[] Text, (string Title, string Text)[] Items);
 
     public sealed record Service(
         Guid Key,
@@ -48,7 +60,10 @@ public class ServicePages(
         (string Title, string Text)[] Includes,
         (string Title, string Text)[] Steps,
         CaseRef? Case,
-        (string Question, string Answer)[] Faq)
+        (string Question, string Answer)[] Faq,
+        Process Process,
+        string Related,
+        Section? Extra)
     {
         /// <summary>The page's address under /ydelser/, as Umbraco makes it from the name.</summary>
         public string Url => "/ydelser/" + Slug(Name) + "/";
@@ -89,7 +104,10 @@ public class ServicePages(
                 ("Kan vi se designet, før det bliver udviklet?", "Ja. Alle sider bliver designet som en klikbar prototype på desktop og mobil, og udviklingen starter først, når I har godkendt den."),
                 ("Bliver websitet tilpasset mobil?", "Ja. Hver side designes både til desktop og mobil, så mobilversionen ikke er en eftertanke."),
                 ("Kan vi selv tilføje nye sider senere?", "Ja. Designet bygges som genbrugelige blokke i Umbraco, så nye sider kan sættes sammen i backoffice og stadig ligne resten af sitet."),
-            ]),
+            ],
+            new Process("Sådan foregår det", "Hver fase afsluttes med jeres godkendelse, så I altid ved, hvor projektet står."),
+            "Udvikling i Umbraco",
+            null),
         new(
             new Guid("b7e14a90-0000-4000-8000-000000000011"),
             "Udvikling i Umbraco",
@@ -118,7 +136,10 @@ public class ServicePages(
                 ("Kræver det tekniske evner at redigere sitet?", "Nej. I retter tekster og billeder i felter og sætter sider sammen af færdige blokke, med forhåndsvisning før I udgiver."),
                 ("Kan flere medarbejdere redigere?", "Ja. I kan oprette flere redaktører med hver deres rettigheder, så det fx kun er nogle, der kan udgive."),
                 ("Kan vi få hjælp, når vi sidder fast?", "Ja. I har en fast kontaktperson, som I kan skrive eller ringe til."),
-            ]),
+            ],
+            new Process("Sådan foregår det", "Hver fase afsluttes med jeres godkendelse, så I altid ved, hvor projektet står."),
+            "Webdesign",
+            null),
         new(
             new Guid("b7e14a90-0000-4000-8000-000000000012"),
             "Webshop og integrationer",
@@ -143,11 +164,14 @@ public class ServicePages(
             ],
             new CaseRef("je", "je-performance", "JE Performance", "Motorsport og e-handel", "Nyt design · Webshop · Designsystem · Hosting og drift", "JE Performance samler værksted og webshop i én løsning med varegrupper, filtre, producenter og søgning på tværs af produkter og indhold."),
             [
-                ("Kan I koble til vores nuværende bookingsystem?", "Det afklarer vi på første møde. Vi har lavet onlinebooking for flere kunder og ser på, hvilke muligheder jeres system giver."),
+                ("Kan I koble til vores nuværende bookingsystem?", "Det afklarer vi på første møde, hvor vi ser på, hvilke muligheder jeres system giver."),
                 ("Kan vi selv oprette og rette produkter?", "Ja. Produkter, priser, varegrupper og billeder vedligeholder I selv."),
                 ("Hvad koster en integration?", "Det afhænger af omfanget. Når vi har afklaret, hvad der skal kobles sammen, får I en fast pris."),
                 ("Hvad hvis vi skifter system senere?", "Så tilpasser vi integrationen. Det aftaler vi som videreudvikling, når behovet opstår."),
-            ]),
+            ],
+            new Process("Sådan foregår det", "Hver fase afsluttes med jeres godkendelse, så I altid ved, hvor projektet står."),
+            "Udvikling i Umbraco",
+            null),
         new(
             new Guid("b7e14a90-0000-4000-8000-000000000013"),
             "Hosting og drift",
@@ -170,13 +194,25 @@ public class ServicePages(
                 ("Opdatering", "Umbraco og platformen holdes opdateret."),
                 ("Support", "I har en fast kontaktperson, hvis noget driller."),
             ],
-            new CaseRef("stina", "stina-hair-studio", "Stina Hair Studio", "Frisørsalon", "Design · Udvikling · Booking · Hosting og drift", "Stina Hair Studio hostes i Tyskland med automatiseret udrulning af nye versioner."),
+            null,
             [
                 ("Hvad koster drift?", "Drift koster 500 kr. pr. måned ekskl. moms og dækker hosting i Tyskland, SSL, backup, opdateringer og support."),
                 ("Hvorfor hosting i Tyskland?", "Servere i Tyskland ligger inden for EU og under europæisk lovgivning, hvilket gør det enklere at overholde GDPR."),
                 ("Kan I hjælpe med vores domæne?", "Ja. Vi peger domænet på det nye website og sætter SSL op, når websitet går i luften."),
                 ("Hvad sker der, hvis noget går galt?", "Vi tager backup og kan gendanne indhold og database. I kontakter jeres faste kontaktperson, som tager sig af det."),
-            ]),
+            ],
+            new Process("Fra opsætning til drift", "Vi sætter det hele op én gang. Derefter kører driften i baggrunden, og I har én at kontakte, hvis noget driller."),
+            "Support og videreudvikling",
+            new Section("fakta", "Driften", "Sådan fungerer driften",
+                ["Al kode er versionsstyret, og nye versioner rulles automatisk ud til serverne i Tyskland. SSL-certifikatet fornys af sig selv, og vi tager backup af indhold, billeder og database, så vi kan gendanne, hvis noget går galt.", "Driften koster 500 kr. pr. måned ekskl. moms. Nye sider og funktioner aftales og prissættes for sig."],
+                [
+                    ("Pris", "500 kr. pr. måned ekskl. moms"),
+                    ("Servere", "Tyske datacentre, inden for EU"),
+                    ("Udrulning", "Automatisk fra versionsstyringen"),
+                    ("SSL", "Fornyes automatisk"),
+                    ("Backup", "Indhold, billeder og database"),
+                    ("Kontakt", "Fast kontaktperson"),
+                ])),
         new(
             new Guid("b7e14a90-0000-4000-8000-000000000014"),
             "Support og videreudvikling",
@@ -199,13 +235,21 @@ public class ServicePages(
                 ("Udvikling", "Ændringen bygges og afprøves på et testmiljø."),
                 ("Udrulning", "Ændringen rulles ud, når I har godkendt den."),
             ],
-            new CaseRef("je", "je-performance", "JE Performance", "Motorsport og e-handel", "Nyt design · Webshop · Designsystem · Hosting og drift", "For JE Performance står vi for hosting og drift og bygger videre på løsningen."),
+            null,
             [
                 ("Hvad er med i driftsaftalen?", "Hosting, SSL, backup, opdateringer og support. Nye sider og funktioner aftales og prissættes for sig."),
                 ("Kan vi selv lave ændringer?", "Ja. Tekster, billeder og sider retter I selv i backoffice. Vi hjælper, når det kræver nye blokke eller funktioner."),
                 ("Hvordan bestiller vi en ny funktion?", "Skriv eller ring til jeres kontaktperson. Vi afklarer opgaven og giver en pris, før vi går i gang."),
                 ("Arbejder vi med den samme person hele vejen?", "Ja. Den samme kontaktperson følger jer fra første møde til drift."),
-            ]),
+            ],
+            new Process("Sådan foregår en opgave", "Hver ændring afklares med jer og godkendes, før den rulles ud."),
+            "Hosting og drift",
+            new Section("kort", "Aftalen", "Hvad er med, og hvad aftales for sig",
+                ["Driftsaftalen dækker det løbende. Alt nyt får I en pris på, før vi går i gang."],
+                [
+                    ("Med i driftsaftalen", "Hosting i Tyskland, SSL, backup, opdateringer og support fra jeres faste kontaktperson — 500 kr. pr. måned ekskl. moms."),
+                    ("Aftales og prissættes for sig", "Nye sider, blokke, funktioner og integrationer. I får en pris, før vi går i gang, og ændringen rulles først ud, når I har godkendt den."),
+                ])),
         new(
             new Guid("b7e14a90-0000-4000-8000-000000000015"),
             "SEO og GEO",
@@ -234,7 +278,10 @@ public class ServicePages(
                 ("Kan I garantere en topplacering på Google?", "Nej, og det bør ingen love. Vi sørger for, at det tekniske grundlag er i orden, og at jeres indhold er let at forstå for både søgemaskiner og AI."),
                 ("Mister vi vores placeringer, når vi skifter website?", "Ikke hvis flytningen planlægges. Vi viderestiller de gamle adresser til de nye sider, så de placeringer, I har i dag, følger med."),
                 ("Kan vi selv rette titler og beskrivelser?", "Ja. Hver side har felter til titel og beskrivelse i backoffice. Udfylder I dem ikke, bruges sidens egen overskrift og tekst."),
-            ]),
+            ],
+            new Process("Sådan arbejder vi med synlighed", "Synligheden bygges ind i løsningen fra start og følges op, når sitet er i luften."),
+            "Webdesign",
+            null),
     ];
 
     /// <summary>Umbraco's URL segment for these names: lower case, spaces to dashes.</summary>
@@ -330,6 +377,61 @@ public class ServicePages(
     }
 
     /// <summary>
+    ///     After the review on 2026-12-07 the pages changed shape: no reference on Hosting and Support
+    ///     (a section on how it works instead), a process head of their own, and a link to a related
+    ///     service. This writes the pages already on the site again from <see cref="All" />, once -
+    ///     but leaves a page alone that has been saved since the last step touched it, since that
+    ///     means someone has edited it in the backoffice.
+    /// </summary>
+    public void RewriteReviewedPages()
+    {
+        if (keyValueService.GetValue(ReviewedKey) is not null)
+        {
+            return;
+        }
+
+        var lastSeed = DateTime.TryParse(
+            keyValueService.GetValue(NoOtherServicesKey) ?? keyValueService.GetValue(DoneKey),
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+            out var at)
+            ? at
+            : DateTime.MinValue;
+
+        var media = MediaKeys();
+        var written = new List<string>();
+        var kept = new List<string>();
+        foreach (var service in All)
+        {
+            if (contentService.GetById(service.Key) is not { } page)
+            {
+                continue;
+            }
+
+            if (page.UpdateDate.ToUniversalTime() > lastSeed.AddMinutes(5))
+            {
+                kept.Add(service.Name);
+                continue;
+            }
+
+            page.SetValue(SiteSchema.Props.Blocks, Blocks(service, media).ToJson(json));
+            contentService.Save(page);
+            if (page.Published)
+            {
+                contentService.Publish(page, ["*"]);
+            }
+
+            written.Add(service.Name);
+        }
+
+        keyValueService.SetValue(ReviewedKey, DateTime.UtcNow.ToString("O"));
+        logger.LogInformation(
+            "Rewrote the service pages {Written}; left {Kept} as edited in the backoffice.",
+            string.Join(", ", written),
+            kept.Count == 0 ? "none" : string.Join(", ", kept));
+    }
+
+    /// <summary>
     ///     Removes every Kortgitter whose heading is <paramref name="heading" /> from a stored block list,
     ///     with its settings, layout entry and exposure. Null when there was none.
     /// </summary>
@@ -397,6 +499,7 @@ public class ServicePages(
     private BlockJson Blocks(Service s, IReadOnlyDictionary<string, Guid> media)
     {
         var blocks = new BlockJson();
+        var related = All.Single(o => o.Name == s.Related);
 
         Block(blocks, "heroBlock", null,
         [
@@ -414,12 +517,14 @@ public class ServicePages(
             new Field("text", string.Concat(s.Intro.Select(p => $"<p>{p}</p>"))),
             new Field("facts", Rows(SiteSchema.Rows.Fact,
                 s.Includes.Select(i => new[] { new Field("label", i.Title), new Field("value", i.Text) }).ToArray())),
+            new Field("button", Link($"Læs om {related.InSentence}", related.Url)),
+            new Field("buttonText", $"Læs om {related.InSentence}"),
         ]);
 
         Block(blocks, "cardGridBlock", "Forløb",
         [
-            new Field("heading", "Sådan foregår det"),
-            new Field("text", "Hver fase afsluttes med jeres godkendelse, så I altid ved, hvor projektet står."),
+            new Field("heading", s.Process.Heading),
+            new Field("text", s.Process.Text),
             new Field("link", Link("Se hele arbejdsmetoden", "/arbejdsmetode/")),
             new Field("linkText", "Se hele arbejdsmetoden"),
             new Field("layout", Choice("gitter")),
@@ -451,12 +556,35 @@ public class ServicePages(
             ]);
         }
 
+        if (s.Extra is { Kind: "fakta" } facts)
+        {
+            Block(blocks, "showcaseBlock", facts.Label,
+            [
+                new Field("heading", facts.Heading),
+                new Field("headingLevel", Choice("h2")),
+                new Field("text", string.Concat(facts.Text.Select(p => $"<p>{p}</p>"))),
+                new Field("facts", Rows(SiteSchema.Rows.Fact,
+                    facts.Items.Select(i => new[] { new Field("label", i.Title), new Field("value", i.Text) }).ToArray())),
+            ]);
+        }
+        else if (s.Extra is { Kind: "kort" } cards)
+        {
+            Block(blocks, "cardGridBlock", cards.Label,
+            [
+                new Field("heading", cards.Heading),
+                new Field("text", string.Join(" ", cards.Text)),
+                new Field("layout", Choice("gitter")),
+                new Field("cards", Rows(SiteSchema.Rows.Card,
+                    cards.Items.Select(i => new[] { new Field("title", i.Title), new Field("text", i.Text) }).ToArray())),
+            ]);
+        }
+
         Block(blocks, "faqBlock", "Spørgsmål og svar",
         [
             new Field("heading", $"Ofte stillede spørgsmål om {s.InSentence}"),
             new Field("items", Rows(SiteSchema.Rows.Faq,
                 s.Faq.Select(f => new[] { new Field("question", f.Question), new Field("answer", $"<p>{f.Answer}</p>") }).ToArray())),
-        ]);
+        ], background: "accent");
 
         Block(blocks, "ctaBlock", "Kontakt",
         [
@@ -545,8 +673,8 @@ public class ServicePages(
     //  Small builders (the same shapes ContentAuthor writes)
     // =====================================================================================
 
-    private void Block(BlockJson blocks, string alias, string? label, Field[] fields)
-        => blocks.Add(Key(alias), alias, fields, new BlockSettings(Key(SiteSchema.BlockSettingsAlias), label));
+    private void Block(BlockJson blocks, string alias, string? label, Field[] fields, string? background = null)
+        => blocks.Add(Key(alias), alias, fields, new BlockSettings(Key(SiteSchema.BlockSettingsAlias), label, Background: background is null ? null : Choice(background)));
 
     private string Rows(string alias, params Field[][] rows)
     {

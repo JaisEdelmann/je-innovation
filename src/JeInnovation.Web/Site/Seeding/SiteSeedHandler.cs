@@ -969,6 +969,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         var servicePages = new ServicePages(_contentService, _contentTypeService, _mediaService, _keyValueService, _jsonSerializer, _logger);
         servicePages.Ensure(home);
         servicePages.RemoveOtherServices();
+        servicePages.RewriteReviewedPages();
     }
 
     // =====================================================================================

@@ -62,4 +62,31 @@ public class ServicePagesTests
     [InlineData("SEO og GEO", "SEO og GEO")]
     public void TheNameReadsRightInsideASentence(string name, string expected) =>
         Assert.Equal(expected, ServicePages.All.Single(s => s.Name == name).InSentence);
+
+    [Fact]
+    public void EachPageLinksToAnotherServiceThatExists()
+    {
+        foreach (var s in ServicePages.All)
+        {
+            Assert.NotEqual(s.Name, s.Related);
+            Assert.Contains(ServicePages.All, o => o.Name == s.Related);
+        }
+    }
+
+    [Fact]
+    public void HostingAndSupportExplainInsteadOfShowingAReference()
+    {
+        foreach (var name in new[] { "Hosting og drift", "Support og videreudvikling" })
+        {
+            var s = ServicePages.All.Single(o => o.Name == name);
+            Assert.Null(s.Case);
+            Assert.NotNull(s.Extra);
+        }
+    }
+
+    [Fact]
+    public void AReferenceIsUsedOnlyWhereItProvesTheService() =>
+        Assert.Equal(
+            ["Webdesign", "Udvikling i Umbraco", "Webshop og integrationer"],
+            ServicePages.All.Where(s => s.Case is not null).Select(s => s.Name));
 }
