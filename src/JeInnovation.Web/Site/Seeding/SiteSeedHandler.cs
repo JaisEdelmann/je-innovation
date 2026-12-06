@@ -141,6 +141,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
         await EnsureSchemaAsync(builder);
         EnsureSeedMediaFiles();
+        ReplaceMediaFilesOnce();
 
         if (_configuration.GetValue<bool>("Site:AuthorMockupContent"))
         {
@@ -1074,6 +1075,66 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
     ///     The path a media node's file belongs at, or null when the node carries none. The stored
     ///     value is either the path itself or the image cropper's JSON wrapper.
     /// </summary>
+    /// <summary>
+    ///     Shipped images that were replaced after the site went live, each with the key that marks the
+    ///     swap as done. <see cref="EnsureSeedMediaFiles" /> only writes a file that is missing, so a
+    ///     new shipped file never reaches a node that already has one - this writes it once.
+    /// </summary>
+    private static readonly (string Name, string DoneKey)[] ReplacedSeedMedia =
+    [
+        // The front page's hero is a video, so its screenshot looked pixelated; the Ydelser page instead.
+        ("stina-hair-studio", "JeInnovation.Seed.Media.stina-hair-studio.ydelser"),
+    ];
+
+    private void ReplaceMediaFilesOnce()
+    {
+        var folder = _mediaService.GetRootMedia()
+            .FirstOrDefault(m => string.Equals(m.Name, MediaFolderName, StringComparison.Ordinal));
+        if (folder is null)
+        {
+            return;
+        }
+
+        var assetsPath = Path.Combine(_hostEnvironment.ContentRootPath, SeedAssetsFolder);
+        foreach (var (name, doneKey) in ReplacedSeedMedia)
+        {
+            if (_keyValueService.GetValue(doneKey) is not null)
+            {
+                continue;
+            }
+
+            var node = _mediaService.GetPagedChildren(folder.Id, 0, 500, out _)
+                .FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+            var asset = Directory.Exists(assetsPath)
+                ? Directory.EnumerateFiles(assetsPath, name + ".*").FirstOrDefault()
+                : null;
+            if (node is null || asset is null || FilePath(node) is not { } path)
+            {
+                continue;
+            }
+
+            try
+            {
+                // Written over the node's own path, so every page keeps its URL; saving the node then
+                // moves its update date, which is the ?v= in those URLs, so no resized copy of the
+                // old file is served from the image cache.
+                using (var stream = System.IO.File.OpenRead(asset))
+                {
+                    _mediaFileManager.FileSystem.AddFile(path, stream, overrideIfExists: true);
+                }
+
+                node.SetValue(Constants.Conventions.Media.Bytes, new FileInfo(asset).Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                _mediaService.Save(node);
+                _keyValueService.SetValue(doneKey, DateTime.UtcNow.ToString("O"));
+                _logger.LogInformation("Replaced the media file for '{Name}' with the shipped one.", name);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not replace the media file for '{Name}'.", name);
+            }
+        }
+    }
+
     private static string? FilePath(IMedia media)
     {
         var value = media.GetValue<string>(Constants.Conventions.Media.File);
