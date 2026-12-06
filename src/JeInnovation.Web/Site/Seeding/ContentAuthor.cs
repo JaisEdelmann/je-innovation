@@ -122,7 +122,9 @@ public class ContentAuthor
         // JE Innovation's own contact data.
         home.SetValue(SettingsAliases.Phone, "+45 78791675");
         home.SetValue(SettingsAliases.Email, "info@jeinnovation.com");
-        home.SetValue(SettingsAliases.Address, "Rislevvej 47, 4700 Næstved");
+        home.SetValue(SettingsAliases.Address, "Rislevvej 47");
+        home.SetValue(SettingsAliases.PostalCode, "4700");
+        home.SetValue(SettingsAliases.City, "Næstved");
         home.SetValue(SettingsAliases.Cvr, "30852990");
 
         home.SetValue(SettingsAliases.SiteName, "JE Innovation");
