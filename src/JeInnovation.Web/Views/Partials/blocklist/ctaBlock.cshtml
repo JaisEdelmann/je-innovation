@@ -4,7 +4,7 @@
 
 	  "kort"  the light panel: on the left the label, a big heading, a text and an arrow link, on the
 	          right the button (dark gradient) and the rows ticked in "Links i højre side" as
-	          outlined pills - "E-mail" shows the address from Forside.
+	          outlined pills - "E-mail" says "Send en mail" and opens a mail to the address from Forside.
 	  "midt"  a centred heading and text with the button under them.
 *@
 @{
@@ -41,7 +41,7 @@
 				}
 				@foreach (var row in rows)
 				{
-					<a class="btn btn--outline btn--lg" href="@row.Href" target="@(row.External ? "_blank" : null)" rel="@(row.External ? "noopener" : null)" aria-label="@row.Label: @row.Value">@row.Value</a>
+					<a class="btn btn--outline btn--lg" href="@row.Href" target="@(row.External ? "_blank" : null)" rel="@(row.External ? "noopener" : null)" aria-label="@row.Button: @row.Value">@row.Button</a>
 				}
 			</div>
 		}
