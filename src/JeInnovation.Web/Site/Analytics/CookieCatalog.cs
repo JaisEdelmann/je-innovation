@@ -22,9 +22,15 @@ public static class CookieCatalog
     /// <summary>The first-party cookie that holds the visitor's choice; site.js writes it.</summary>
     public const string ConsentCookie = "je_samtykke";
 
+    /// <summary>
+    ///     The antiforgery cookie the contact form needs (ASP.NET Core sets it when the form is shown;
+    ///     InquiryComposer gives it this name). It holds a random token and nothing about the visitor.
+    /// </summary>
+    public const string FormCookie = "je_formular";
+
     public static readonly CookieCategory Necessary = new("nodvendige", "Nødvendige",
-        "Husker jeres valg om cookies. Kan ikke slås fra.", Locked: true,
-        Summary: "Husker jeres valg om cookies");
+        "Husker jeres valg om cookies og beskytter kontaktformularen mod misbrug. Kan ikke slås fra.", Locked: true,
+        Summary: "Husker jeres valg om cookies og beskytter kontaktformularen");
 
     // Not "anonymous": _ga gives each browser its own id, so the statistics are personal data and
     // the visitor has to be told so before saying yes.
@@ -43,10 +49,13 @@ public static class CookieCatalog
     {
         var consent = new CookieInfo(ConsentCookie, "JE Innovation",
             "Husker jeres valg om cookies, så vi ikke spørger hver gang.", "6 måneder", Necessary);
+        var form = new CookieInfo(FormCookie, "JE Innovation",
+            "Sættes kun, når kontaktformularen vises, og sikrer, at en henvendelse kommer fra formularen på sitet.",
+            "Til browseren lukkes", Necessary);
 
         if (tag is null)
         {
-            return [consent];
+            return [consent, form];
         }
 
         // A GA4 property names its session cookie after the measurement ID without the "G-".
@@ -55,6 +64,7 @@ public static class CookieCatalog
         return
         [
             consent,
+            form,
             new("_ga", "Google Analytics", "Giver browseren et tilfældigt id, så vi kan se, om et besøg er nyt eller en genganger.", "2 år fra seneste besøg", Statistics),
             new(session, "Google Analytics", "Holder sammen på sidevisningerne fra samme besøg.", "2 år fra seneste besøg", Statistics),
         ];

@@ -582,6 +582,23 @@ public class DocTypeBuilder
         }
     }
 
+    /// <summary>Sets the backoffice icon of a document type. Idempotent.</summary>
+    public async Task SetIconAsync(IContentType contentType, string icon)
+    {
+        if (string.Equals(contentType.Icon, icon, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        contentType.Icon = icon;
+
+        Attempt<ContentTypeOperationStatus> attempt = await _contentTypeService.UpdateAsync(contentType, UserKey);
+        if (attempt.Success is false)
+        {
+            throw new InvalidOperationException($"Could not set the icon of '{contentType.Alias}': {attempt.Result}.");
+        }
+    }
+
     /// <summary>
     ///     Turns a document type into a collection: its children are shown as a sortable list instead
     ///     of expanding the content tree. In 17.x this is <see cref="IContentTypeBase.ListView" /> -

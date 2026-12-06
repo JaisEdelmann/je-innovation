@@ -105,17 +105,11 @@ public static class DiscoveryEndpoints
             return [];
         }
 
-        string[] skip =
-        [
-            SiteSchema.DocTypes.NotFoundPage,
-            SiteSchema.DocTypes.FooterLinks,
-        ];
-
         return keys
             .Select(key => cache.GetById(key))
             .Where(page => page is not null)
             .Select(page => page!)
-            .Where(page => skip.Contains(page.ContentType.Alias, StringComparer.Ordinal) is false)
+            .Where(page => AiDiscovery.IsListedInLlmsTxt(page.ContentType.Alias))
             .Where(page => page.Value<bool>(SiteSchema.Props.HideFromSearch) is false)
             .Select(page => (
                 Title: page.Name,

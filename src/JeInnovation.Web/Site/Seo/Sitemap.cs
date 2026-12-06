@@ -21,11 +21,12 @@ public static class Sitemap
 {
     /// <summary>
     ///     Document types that are never sent to a search engine, nor anything beneath them: the 404
-    ///     page answers missing URLs only.
+    ///     page answers missing URLs only, and the henvendelser from the contact form are private.
     /// </summary>
-    private static readonly string[] NeverListed =
+    internal static readonly string[] NeverListed =
     [
         SiteSchema.DocTypes.NotFoundPage,
+        .. SiteSchema.PrivateDocTypes,
     ];
 
     /// <summary>A published node, as much of it as the rules need.</summary>

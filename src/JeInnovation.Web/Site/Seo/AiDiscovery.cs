@@ -28,6 +28,21 @@ public static class AiDiscovery
     ];
 
     /// <summary>
+    ///     Document types llms.txt never lists: the 404 page, the Footer-links folder (its pages are
+    ///     listed, the folder is not a page) and the henvendelser from the contact form.
+    /// </summary>
+    internal static readonly string[] NeverInLlmsTxt =
+    [
+        Seeding.SiteSchema.DocTypes.NotFoundPage,
+        Seeding.SiteSchema.DocTypes.FooterLinks,
+        .. Seeding.SiteSchema.PrivateDocTypes,
+    ];
+
+    /// <summary>Whether a published node of this document type may be listed in llms.txt.</summary>
+    public static bool IsListedInLlmsTxt(string docTypeAlias)
+        => NeverInLlmsTxt.Contains(docTypeAlias, StringComparer.Ordinal) is false;
+
+    /// <summary>
     ///     robots.txt. While <paramref name="allowIndexing" /> is false the answer is a flat refusal
     ///     for everyone - no AI exception, no sitemap pointer - so a staging URL cannot be indexed or
     ///     scraped. LF line endings on every platform, because a CRLF robots.txt is parsed loosely by

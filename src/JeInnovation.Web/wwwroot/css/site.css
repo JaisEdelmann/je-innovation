@@ -69,6 +69,8 @@
 	--on-dark-line: rgba(255, 255, 255, .14);
 	--on-dark-border: rgba(255, 255, 255, .3);
 	--on-dark-wash: rgba(255, 255, 255, .07);
+	/* Not one of the editor's picks: a form error is red whatever the scheme (6.5:1 on white). */
+	--error: #B42318;
 }
 
 /* ---------- Derived: built from the colours above, so they follow the picks too ---------- */
@@ -889,19 +891,71 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 .contact__list dd.is-big { font-family: var(--font-head); font-size: 24px; letter-spacing: -0.02em; }
 .contact__list a { color: var(--ink); }
 
-/* PLACEHOLDER until the contact form is built (see _ContactForm.cshtml). */
-.form-placeholder {
+/* The enquiry form (_ContactForm.cshtml): two fields a row, the message across, then the privacy
+   line and the button. Errors are text under the field, never colour alone. */
+.inquiry {
+	margin-top: 20px;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 20px;
+	align-content: start;
+}
+.inquiry__field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.inquiry__field--wide, .inquiry__footer, .inquiry__alert { grid-column: 1 / -1; }
+.inquiry__field label { font-size: 14px; font-weight: 500; color: var(--ink); }
+.inquiry__field input,
+.inquiry__field textarea {
+	font: inherit;
+	font-size: 16px;
+	color: var(--ink);
+	background: var(--tint);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	width: 100%;
+}
+.inquiry__field input { height: 52px; padding: 0 14px; }
+.inquiry__field textarea { padding: 14px; resize: vertical; min-height: 130px; }
+.inquiry__field input:focus-visible,
+.inquiry__field textarea:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; border-color: var(--acc); }
+.inquiry__field [aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+.inquiry__error { margin: 0; font-size: 14px; line-height: 1.5; color: var(--error); }
+.inquiry__error::before { content: "! "; font-weight: 700; }
+.inquiry__alert {
+	margin: 0;
+	padding: 14px 18px;
+	border-radius: 10px;
+	border: 1px solid var(--error);
+	background: var(--white);
+	color: var(--error);
+	font-size: 15px;
+	line-height: 1.5;
+}
+.inquiry__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+}
+.inquiry__privacy { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.inquiry__privacy a { color: var(--muted); }
+/* The honeypot: off-screen rather than display:none, which some bots know to skip. */
+.inquiry__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.inquiry-done {
 	margin-top: 20px;
 	padding: 28px;
-	border: 1px dashed var(--acc);
 	border-radius: 12px;
+	border: 1px solid var(--line);
 	background: var(--tint);
 	font-size: 16px;
 	line-height: 1.6;
 	color: var(--body);
 }
-.form-placeholder__title { font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-.form-placeholder a { color: var(--ink); }
+.inquiry-done__title { font-family: var(--font-head); font-size: 24px; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
+.inquiry-done .arrowlink { margin-top: 18px; }
+@media (max-width: 760px) {
+	.inquiry__footer .btn { width: 100%; }
+}
 
 /* The policy: one card with a row per section. */
 .policy { padding: 24px 48px; }

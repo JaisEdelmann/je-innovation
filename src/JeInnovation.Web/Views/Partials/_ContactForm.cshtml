@@ -1,33 +1,103 @@
 @inherits UmbracoViewPage<IPublishedElement>
+@using JeInnovation.Web.Site.Contact
 @*
-	==========================================================================================
-	PLACEHOLDER - THE CONTACT FORM IS NOT BUILT YET.
+	The enquiry form in the Kontakt block, as the design has it: Navn and Virksomhed, E-mail and
+	Telefon side by side, then "Hvad skal jeres nye website kunne?", the privacy line and the button.
 
-	The enquiry form (Navn, Virksomhed, E-mail, Telefon, "Hvad skal jeres nye website kunne?",
-	"Send forespørgsel") is being built separately. Replace this file with the real form; nothing
-	else needs to change - the Kontakt block renders whatever this partial renders, under the
-	heading "Send en forespørgsel".
+	It posts to InquirySurfaceController, which saves the henvendelse as an unpublished node in the
+	"Henvendelser" folder in the backoffice - nothing is e-mailed. It works without JavaScript: an
+	invalid form comes back with the visitor's text and a Danish message under each field, and a
+	saved one redirects to this page with ?sendt=1, which shows the thank-you instead of the form.
 
-	Until then it says so, and points to the e-mail and phone from the Forside node, so a visitor
-	is never left with a form that does nothing.
-	==========================================================================================
+	The "Hjemmeside" field is the honeypot: off-screen, out of the tab order and hidden from screen
+	readers. Only a bot fills it in.
 *@
 @{
-	var settings = SiteSettings.For(UmbracoContext.PublishedRequest!.PublishedContent!);
-	var phoneHref = settings.Phone?.Replace(" ", string.Empty);
+	var current = UmbracoContext.PublishedRequest!.PublishedContent!;
+	var settings = SiteSettings.For(current);
+	var privacy = settings.PrivacyInfoPage;
+	var sent = Context.Request.Query[InquiryView.SentQuery] == "1";
+	var modelState = ViewData.ModelState;
+
+	string? Value(string field) => modelState.TryGetValue(field, out var entry) ? entry.AttemptedValue : null;
+	string? Error(string field) => modelState.TryGetValue(field, out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+	var formError = Error(InquirySurfaceController.FormErrorKey);
+
+	void Field(string field, string label, int maxLength, bool required)
+	{
+		var id = "inquiry-" + field.ToLowerInvariant();
+		var (type, autocomplete) = InquiryView.InputFor(field);
+		var error = Error(field);
+		<div class="inquiry__field">
+			<label for="@id">@label</label>
+			<input id="@id" name="@field" type="@type" autocomplete="@autocomplete" maxlength="@maxLength"
+				   required="@required" value="@Value(field)"
+				   aria-invalid="@(error is null ? null : "true")"
+				   aria-describedby="@(error is null ? null : id + "-error")">
+			@if (error is not null)
+			{
+				<p class="inquiry__error" id="@(id)-error">@error</p>
+			}
+		</div>
+	}
 }
-<div class="form-placeholder" data-contact-form-placeholder>
-	<p class="form-placeholder__title">Kontaktformularen er på vej</p>
-	<p>
-		Indtil den er klar, kan I skrive
-		@if (settings.Email is not null)
+@if (sent)
+{
+	<div class="inquiry-done" id="@InquiryView.FormAnchor" role="status">
+		<p class="inquiry-done__title">Tak for jeres henvendelse</p>
+		<p>Vi har modtaget den og vender tilbage inden for én arbejdsdag.</p>
+		<a class="arrowlink" href="@current.Url()">Send en ny forespørgsel</a>
+	</div>
+}
+else
+{
+	using (Html.BeginUmbracoForm<InquirySurfaceController>(nameof(InquirySurfaceController.Submit), null,
+		new { id = InquiryView.FormAnchor, @class = "inquiry" }))
+	{
+		if (formError is not null)
 		{
-			<text>til <a href="mailto:@settings.Email">@settings.Email</a></text>
+			<p class="inquiry__alert" role="alert">@formError</p>
 		}
-		@if (phoneHref is not null)
+		else if (modelState.ErrorCount > 0)
 		{
-			<text> eller ringe på <a href="tel:@phoneHref">@settings.Phone</a></text>
+			<p class="inquiry__alert" role="alert">Formularen er ikke sendt endnu. Ret det, der er markeret nedenfor.</p>
 		}
-		— så vender vi tilbage inden for én arbejdsdag.
-	</p>
-</div>
+
+		Field(nameof(InquiryForm.Name), "Navn", InquiryRules.NameMax, required: true);
+		Field(nameof(InquiryForm.Company), "Virksomhed", InquiryRules.CompanyMax, required: false);
+		Field(nameof(InquiryForm.Email), "E-mail", InquiryRules.EmailMax, required: true);
+		Field(nameof(InquiryForm.Phone), "Telefon", InquiryRules.PhoneMax, required: false);
+
+		var messageError = Error(nameof(InquiryForm.Message));
+		<div class="inquiry__field inquiry__field--wide">
+			<label for="inquiry-message">Hvad skal jeres nye website kunne?</label>
+			<textarea id="inquiry-message" name="@nameof(InquiryForm.Message)" rows="5" required
+					  maxlength="@InquiryRules.MessageMax"
+					  aria-invalid="@(messageError is null ? null : "true")"
+					  aria-describedby="@(messageError is null ? null : "inquiry-message-error")">@Value(nameof(InquiryForm.Message))</textarea>
+			@if (messageError is not null)
+			{
+				<p class="inquiry__error" id="inquiry-message-error">@messageError</p>
+			}
+		</div>
+
+		<div class="inquiry__trap" aria-hidden="true">
+			<label for="inquiry-website">Hjemmeside (lad feltet stå tomt)</label>
+			<input id="inquiry-website" name="@nameof(InquiryForm.Website)" type="text" tabindex="-1" autocomplete="off">
+		</div>
+
+		<div class="inquiry__footer">
+			<p class="inquiry__privacy">
+				@if (privacy is not null)
+				{
+					<text>Vi behandler jeres oplysninger efter vores <a href="@privacy.Url()">privatlivspolitik</a>.</text>
+				}
+				else
+				{
+					<text>Vi behandler jeres oplysninger efter vores privatlivspolitik.</text>
+				}
+			</p>
+			<button type="submit" class="btn btn--dark btn--lg">Send forespørgsel</button>
+		</div>
+	}
+}

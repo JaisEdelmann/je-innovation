@@ -19,6 +19,33 @@ public static class SiteSchema
 
         /// <summary>The folder under Forside whose pages are linked at the bottom of the footer.</summary>
         public const string FooterLinks = "footerLinks";
+
+        /// <summary>
+        ///     The "Henvendelser" folder under Forside that holds what the contact form received. No
+        ///     template, never published (see <see cref="Contact.InquiryPublishingGuard" />).
+        /// </summary>
+        public const string Inquiries = "inquiries";
+
+        /// <summary>One message from the contact form. Saved, never published, read-only fields.</summary>
+        public const string Inquiry = "inquiry";
+    }
+
+    /// <summary>
+    ///     Document types that hold what visitors send and must never be shown on the site: not in a
+    ///     menu, the sitemap, llms.txt or anything else generated from the tree. Every list of
+    ///     "never show this" in the repo includes them, and a test keeps it that way.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PrivateDocTypes = [DocTypes.Inquiries, DocTypes.Inquiry];
+
+    /// <summary>The fields of an <see cref="DocTypes.Inquiry" />.</summary>
+    public static class InquiryProps
+    {
+        public const string Name = "inquiryName";
+        public const string Company = "inquiryCompany";
+        public const string Email = "inquiryEmail";
+        public const string Phone = "inquiryPhone";
+        public const string Message = "inquiryMessage";
+        public const string ReceivedAt = "inquiryReceivedAt";
     }
 
     /// <summary>Compositions shared by the templated document types.</summary>
@@ -121,6 +148,9 @@ public static class SiteSchema
         public const string Illustration = "Illustration";
         public const string CardLayout = "Kortlayout";
         public const string TimelineLayout = "Tidslinjens form";
+
+        /// <summary>A read-only field for long text: the message of a henvendelse.</summary>
+        public const string LongLabel = "Skrivebeskyttet tekst";
 
         public static string RowsOf(string rowAlias) => $"Rækker: {rowAlias}";
     }

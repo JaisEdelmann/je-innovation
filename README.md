@@ -11,8 +11,7 @@ composition of each page, menus, colours, SEO - is changeable in the backoffice.
 
 > **Status:** the stylesheet and markup follow the approved JE Innovation design (theme
 > "Skovgrøn", `je-innovation/_kilde/build.py`), and `ContentAuthor` writes the design's pages. Phone,
-> e-mail, address and CVR are placeholders (`[TELEFON]` and so on), the three reviews are drafts, and
-> the contact form on Kontakt is a marked placeholder (`Views/Partials/_ContactForm.cshtml`).
+> e-mail, address and CVR are placeholders (`[TELEFON]` and so on), and the three reviews are drafts.
 
 ## Local development
 
@@ -57,11 +56,35 @@ ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:8080 \
 | SEO/GEO: inheritance, JSON-LD (`ProfessionalService` + `Organization` on the front page, breadcrumbs and FAQ elsewhere), robots, llms.txt | `Site/Seo/` |
 | `sitemap.xml`: generated from the published tree — the front page, the menu pages (same rules as the header), the pages under them and the Footer-links pages, never the 404 page, hidden pages or nodes without a template; 404 while indexing is off | `Site/Seo/Sitemap.cs` (rules) + `DiscoveryEndpoints.MapSitemapXml` |
 | Footer links (privatlivspolitik and the like, with short URLs) | `Site/FooterLinks.cs`; the "Footer-links" folder under Forside |
+| The contact form on Kontakt and where its henvendelser go (see below) | `Views/Partials/_ContactForm.cshtml`, `Site/Contact/` |
 | One-off content author (the design's pages, see below) | `Site/Seeding/ContentAuthor.cs` + `BlockJson.cs` |
 
 **The blocks:** Hero, Tekst & billeder, Showcase, Delt kort, Kortgitter, Priskort, Citatbånd,
 Billedbånd, Anmeldelser (typed-in quotes with name and company/role, shown as a carousel), Galleri,
 Tidslinje, Værdier, FAQ, Ankermenu, Kontakt, Opfordring and Cookieoversigt.
+
+### The contact form: where henvendelser show up
+
+The form in the Kontakt block posts to `InquirySurfaceController`, and each henvendelse is saved
+**in the backoffice: Content → Forside → "Henvendelser"**, one node per message, named
+"2026-12-06 14:03 · Navn, Virksomhed". The folder is a collection, so they read as a list; open one
+to see Navn, Virksomhed, E-mail, Telefon, the message and when it arrived (Danish time). Nothing is
+e-mailed and no outside service is involved - check the folder, and delete a henvendelse when it is
+dealt with (the privacy policy promises it is not kept for ever).
+
+- The fields are **labels**: what the visitor wrote cannot be edited by mistake.
+- Henvendelser are **never published**. The folder and the nodes have no template, the seeder
+  creates the folder unpublished (fixed key `b7e14a90-…-000000000005`, recreated by the form if it is
+  deleted), and `InquiryPublishingGuard` cancels "Gem og udgiv" on either type. They are listed in
+  `SiteSchema.PrivateDocTypes`, which the menu, sitemap and llms.txt rules all exclude, and
+  `InquiryExportGuard` keeps them out of the uSync folder (personal data must not reach a snapshot).
+- Server side: antiforgery token (cookie `je_formular`, listed in the cookie popup), Danish
+  validation per field, length limits, a honeypot field ("Hjemmeside", off-screen), and at most five
+  henvendelser per IP address per 15 minutes (`InquiryRateLimiter`, ASP.NET's rate limiter, in
+  memory only - IP addresses are never stored). A saved form redirects (303) to `?sendt=1`, which
+  shows the thank-you instead of the form. No JavaScript is needed.
+- Behind Coolify the client address comes from `X-Forwarded-For` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`
+  in `docker-compose.yml`); without it every visitor would share the proxy's limit.
 
 **Identifiers are English, content is Danish.** Document type and property aliases, template
 aliases, view filenames, C# members: English (`home`, `heroBlock`, `hideFromNavigation`).
@@ -84,8 +107,8 @@ behaviour.
 1. **uSync** imports `uSync/v17/` at startup, when a snapshot is committed there. **There is none
    yet**, so today the schema and the skeleton come entirely from the seeder.
 2. **The seeder** (`SiteSeedHandler`) runs afterwards and is idempotent. It ensures the schema,
-   recreates the fixed-GUID skeleton nodes (`notFoundPage`, and the Footer-links folder with the
-   cookie- and privacy-policy page) when they are missing, and restores media files from the
+   recreates the fixed-GUID skeleton nodes (`notFoundPage`, the Footer-links folder with the
+   cookie- and privacy-policy page, and the unpublished Henvendelser folder) when they are missing, and restores media files from the
    `seed-assets/` folder (the reference screenshots). **It never authors a
    page's blocks.**
 3. **`ContentAuthor`**, behind `Site:AuthorMockupContent=true`, is where JE Innovation's own pages
@@ -124,7 +147,6 @@ meantime.
 
 ## Follow-ups
 
-- **The contact form** on Kontakt: replace `Views/Partials/_ContactForm.cshtml`.
 - **Real values** for phone, e-mail, address and CVR on Forside, the customers' own review quotes,
   ChaiChai Studio's address, and "[ANTAL]"/"[DATO]" in the privacy policy.
 - **Export the first uSync snapshot** from a container install.

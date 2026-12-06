@@ -52,7 +52,7 @@ public class PolicyPage(IContentService contentService, IContentTypeService cont
                 Section("Dataansvarlig", "Hvem er vi",
                     $"{name}, CVR {cvr}, {address}. Har I spørgsmål til, hvordan vi behandler jeres oplysninger, kan I skrive til {email}."),
                 Section("Oplysninger", "Hvad vi indsamler",
-                    "Når I kontakter os via formularen, e-mail eller telefon, behandler vi de oplysninger, I selv giver os: navn, virksomhed, e-mail, telefonnummer og indholdet af jeres henvendelse. Vi indsamler ikke følsomme oplysninger."),
+                    "Når I kontakter os via formularen, e-mail eller telefon, behandler vi de oplysninger, I selv giver os: navn, virksomhed, e-mail, telefonnummer og indholdet af jeres henvendelse. En henvendelse fra formularen gemmes med tidspunktet, den blev sendt, i websitets eget administrationssystem på serveren i Tyskland - den sendes ikke videre med e-mail eller til andre tjenester. Vi gemmer ikke jeres IP-adresse; den bruges kun et kvarter i serverens hukommelse til at bremse automatiseret spam. Vi indsamler ikke følsomme oplysninger."),
                 Section("Formål", "Hvorfor og på hvilket grundlag",
                     "Vi bruger oplysningerne til at besvare jeres henvendelse, udarbejde tilbud og levere de aftalte ydelser. Grundlaget er vores legitime interesse i at besvare henvendelser og — når vi har en aftale — opfyldelse af kontrakten (GDPR art. 6, stk. 1, litra b og f)."),
                 Section("Opbevaring", "Hvor længe",

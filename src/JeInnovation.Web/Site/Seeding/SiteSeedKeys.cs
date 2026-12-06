@@ -26,6 +26,12 @@ public static class SiteSeedKeys
     public static readonly Guid PolicyPage = new("b7e14a90-0000-4000-8000-000000000004");
 
     /// <summary>
+    ///     Key of the "Henvendelser" folder under Forside, where every message from the contact form is
+    ///     saved as an unpublished node. The seeder creates it, and the form recreates it if it was deleted.
+    /// </summary>
+    public static readonly Guid InquiriesFolder = new("b7e14a90-0000-4000-8000-000000000005");
+
+    /// <summary>
     ///     Document type (and template) alias of the 404 page.
     /// </summary>
     public const string NotFoundDocTypeAlias = "notFoundPage";

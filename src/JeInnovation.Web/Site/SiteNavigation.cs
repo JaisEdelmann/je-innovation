@@ -17,10 +17,11 @@ public static class SiteNavigation
     ///     <c>hideFromNavigation</c> property, and a missing boolean property reads as false - so
     ///     without this it appears in every menu on the site as a link to a 404.
     /// </summary>
-    private static readonly string[] NeverInMenu =
+    internal static readonly string[] NeverInMenu =
     [
         SiteSchema.DocTypes.NotFoundPage,
         SiteSchema.DocTypes.FooterLinks,
+        .. SiteSchema.PrivateDocTypes,
     ];
 
     /// <summary>Whether a node belongs in the header and footer menus.</summary>

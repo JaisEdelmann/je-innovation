@@ -61,6 +61,13 @@ public class SiteSettings
     public Link? HeaderButton => _root.Value<Link>(SettingsAliases.HeaderButton);
 
     public IPublishedContent? PrivacyPage => _root.Value<IPublishedContent>(SettingsAliases.PrivacyPage);
+
+    /// <summary>
+    ///     Where the contact form's privacy line links: the page picked on Forside, or else the cookie
+    ///     and privacy policy the seeder wrote into Footer-links, while it is still there.
+    /// </summary>
+    public IPublishedContent? PrivacyInfoPage =>
+        PrivacyPage ?? FooterLinks.Pages(_root).FirstOrDefault(page => page.Key == SiteSeedKeys.PolicyPage);
     /// <summary>An optional cookie policy page; the popup's "Vis detaljer" lists the cookies either way.</summary>
     public IPublishedContent? CookiePage => _root.Value<IPublishedContent>(SettingsAliases.CookiePage);
 

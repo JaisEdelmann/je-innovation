@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using JeInnovation.Web.Site.Blocks;
+using JeInnovation.Web.Site.Contact;
 using JeInnovation.Web.Site.Settings;
 using JeInnovation.Web.Site.Theme;
 using Umbraco.Cms.Core;
@@ -61,6 +62,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
     private readonly IContentTypeBaseServiceProvider _contentTypeBaseServiceProvider;
     private readonly IConfiguration _configuration;
     private readonly IJsonSerializer _jsonSerializer;
+    private readonly InquiryStore _inquiryStore;
 
     public SiteSeedHandler(
         IContentService contentService,
@@ -78,8 +80,10 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         IWebHostEnvironment hostEnvironment,
         IConfiguration configuration,
         IJsonSerializer jsonSerializer,
+        InquiryStore inquiryStore,
         ILogger<SiteSeedHandler> logger)
     {
+        _inquiryStore = inquiryStore;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
         _dataTypeService = dataTypeService;
@@ -849,6 +853,50 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         // The colours were re-captioned for the JE Innovation design, and the menu button came with it.
         await b.SyncPropertiesAsync(home, colors);
         await b.EnsureTabAsync(home, "appearance", "Udseende", [headerButton]);
+
+        await EnsureInquiryTypesAsync(b, home);
+    }
+
+    /// <summary>
+    ///     "Henvendelser" and "Henvendelse": where the contact form saves what it receives. No template
+    ///     (no address, no page), never published (InquiryPublishingGuard), and every field a label, so
+    ///     what the visitor wrote cannot be edited by mistake. The folder is a collection, so a hundred
+    ///     henvendelser are a list, not a hundred tree nodes.
+    /// </summary>
+    private async Task EnsureInquiryTypesAsync(DocTypeBuilder b, IContentType home)
+    {
+        var label = await b.DataTypeAsync(Constants.DataTypes.Guids.LabelStringGuid);
+        var labelDate = await b.DataTypeAsync(Constants.DataTypes.Guids.LabelDateTimeGuid);
+
+        // Umbraco's own labels store at most 512 characters; the message may be up to 4,000.
+        var labelText = await b.EnsureDataTypeFromEditorAsync(
+            SiteSchema.DataTypeNames.LongLabel,
+            Constants.PropertyEditors.Aliases.Label,
+            "Umb.PropertyEditorUi.Label",
+            new Dictionary<string, object> { [Constants.PropertyEditors.ConfigurationKeys.DataValueType] = ValueTypes.Text });
+
+        var inquiry = await b.CreateAsync(
+            SiteSchema.DocTypes.Inquiry, "Henvendelse", false, null, null,
+            [
+                ("inquiry", "Henvendelse",
+                [
+                    b.Prop(SiteSchema.InquiryProps.ReceivedAt, "Modtaget", labelDate,
+                        description: "Dansk tid. Henvendelsen er sendt fra kontaktformularen og kan ikke rettes eller udgives."),
+                    b.Prop(SiteSchema.InquiryProps.Name, "Navn", label),
+                    b.Prop(SiteSchema.InquiryProps.Company, "Virksomhed", label),
+                    b.Prop(SiteSchema.InquiryProps.Email, "E-mail", label),
+                    b.Prop(SiteSchema.InquiryProps.Phone, "Telefon", label),
+                    b.Prop(SiteSchema.InquiryProps.Message, "Hvad skal jeres nye website kunne?", labelText),
+                ]),
+            ]);
+
+        var folder = await b.CreateAsync(
+            SiteSchema.DocTypes.Inquiries, "Henvendelser", false, null, null, [], inquiry);
+
+        await b.SetIconAsync(inquiry, "icon-message");
+        await b.SetIconAsync(folder, "icon-inbox");
+        await b.SetListViewAsync(folder, Constants.DataTypes.Guids.ListViewContentGuid);
+        await b.AllowChildAsync(home, folder);
     }
 
     // =====================================================================================
@@ -856,8 +904,8 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
     // =====================================================================================
 
     /// <summary>
-    ///     Recreates the nodes that configuration or code points at by key: the 404 page and the
-    ///     Footer-links folder. Both are no-ops once they exist.
+    ///     Recreates the nodes that configuration or code points at by key: the 404 page, the
+    ///     Footer-links folder and the Henvendelser folder. All are no-ops once they exist.
     /// </summary>
     private void EnsureSkeletonNodes()
     {
@@ -909,6 +957,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             new PolicyPage(_contentService, _contentTypeService, _jsonSerializer).Create(home, folder);
             _logger.LogInformation("Seeded the cookie and privacy policy page.");
         }
+
+        // Unpublished, and kept that way: what the contact form receives is for the backoffice only.
+        _inquiryStore.EnsureFolder();
     }
 
     // =====================================================================================
