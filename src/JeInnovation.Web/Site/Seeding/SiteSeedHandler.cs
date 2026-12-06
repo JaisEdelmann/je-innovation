@@ -63,6 +63,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
     private readonly IConfiguration _configuration;
     private readonly IJsonSerializer _jsonSerializer;
     private readonly InquiryStore _inquiryStore;
+    private readonly IKeyValueService _keyValueService;
 
     public SiteSeedHandler(
         IContentService contentService,
@@ -81,8 +82,10 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         IConfiguration configuration,
         IJsonSerializer jsonSerializer,
         InquiryStore inquiryStore,
+        IKeyValueService keyValueService,
         ILogger<SiteSeedHandler> logger)
     {
+        _keyValueService = keyValueService;
         _inquiryStore = inquiryStore;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
@@ -960,6 +963,10 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
         // Unpublished, and kept that way: what the contact form receives is for the backoffice only.
         _inquiryStore.EnsureFolder();
+
+        // Once: one page per service under Ydelser, and the Ydelser cards linked to them.
+        new ServicePages(_contentService, _contentTypeService, _mediaService, _keyValueService, _jsonSerializer, _logger)
+            .Ensure(home);
     }
 
     // =====================================================================================

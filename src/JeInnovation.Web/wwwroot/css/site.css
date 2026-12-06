@@ -790,6 +790,28 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 .facts--wide dt { font-size: 15px; }
 .facts--wide dd { font-size: 17px; }
 .section--accent .overview__body p { color: var(--on-dark-muted); }
+
+/* A text-and-facts Showcase that opens a subpage lies over the page head, so it is a white card
+   like every other first block ("Kort fortalt" on the service pages). */
+.hero--page + .block--showcaseBlock .overview {
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	/* The card is the content column, not the container with its gutters. */
+	width: calc(100% - 2 * var(--gutter));
+	max-width: 1320px;
+	padding: 44px 44px 48px;
+	gap: 48px;
+}
+.hero--page + .block--showcaseBlock .overview .h2 { font-size: 36px; line-height: 1.1; }
+
+/* Four cards (the steps on a service page) stand in one row rather than three and one. */
+.cards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+@media (max-width: 760px) {
+	.hero--page + .block--showcaseBlock .overview { padding: 24px; gap: 28px; }
+	.hero--page + .block--showcaseBlock .overview .h2 { font-size: 30px; }
+}
 .section--accent .facts { border-top-color: var(--white); }
 .section--accent .facts > div { border-bottom-color: var(--on-dark-line); }
 .section--accent .facts dt { color: var(--on-dark-faint); }
