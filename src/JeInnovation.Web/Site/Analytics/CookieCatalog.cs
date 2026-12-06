@@ -5,7 +5,8 @@ namespace JeInnovation.Web.Site.Analytics;
 /// <param name="Title">The toggle's label.</param>
 /// <param name="Description">One plain sentence on what saying yes allows.</param>
 /// <param name="Locked">True for "Nødvendige": always on, the toggle cannot be switched off.</param>
-public record CookieCategory(string Key, string Title, string Description, bool Locked);
+/// <param name="Summary">The purpose in a few words, for the "Formål" column of the cookie policy's table.</param>
+public record CookieCategory(string Key, string Title, string Description, bool Locked, string Summary = "");
 
 /// <summary>One cookie as the popup's "Vis detaljer" lists it.</summary>
 public record CookieInfo(string Name, string Provider, string Purpose, string Duration, CookieCategory Category);
@@ -22,12 +23,14 @@ public static class CookieCatalog
     public const string ConsentCookie = "je_samtykke";
 
     public static readonly CookieCategory Necessary = new("nodvendige", "Nødvendige",
-        "Husker dit valg om cookies. Kan ikke slås fra.", Locked: true);
+        "Husker jeres valg om cookies. Kan ikke slås fra.", Locked: true,
+        Summary: "Husker jeres valg om cookies");
 
     // Not "anonymous": _ga gives each browser its own id, so the statistics are personal data and
     // the visitor has to be told so before saying yes.
     public static readonly CookieCategory Statistics = new("statistik", "Statistik",
-        "Viser os, hvilke sider der bliver læst, og hvordan siden bliver brugt, så vi kan gøre den bedre.", Locked: false);
+        "Viser os, hvilke sider der bliver læst, og hvordan sitet bliver brugt, så vi kan gøre det bedre.", Locked: false,
+        Summary: "Google Analytics: hvilke sider der bliver læst, og om et besøg er nyt");
 
     /// <summary>
     ///     The categories the popup asks about. There is no Marketing category: the site sets no
@@ -39,7 +42,7 @@ public static class CookieCatalog
     public static IReadOnlyList<CookieInfo> For(GoogleTag? tag)
     {
         var consent = new CookieInfo(ConsentCookie, "JE Innovation",
-            "Husker dit valg om cookies, så vi ikke spørger hver gang.", "6 måneder", Necessary);
+            "Husker jeres valg om cookies, så vi ikke spørger hver gang.", "6 måneder", Necessary);
 
         if (tag is null)
         {
@@ -52,8 +55,8 @@ public static class CookieCatalog
         return
         [
             consent,
-            new("_ga", "Google Analytics", "Giver din browser et tilfældigt id, så vi kan se, om et besøg er nyt eller en genganger.", "2 år fra dit seneste besøg", Statistics),
-            new(session, "Google Analytics", "Holder sammen på sidevisningerne fra samme besøg.", "2 år fra dit seneste besøg", Statistics),
+            new("_ga", "Google Analytics", "Giver browseren et tilfældigt id, så vi kan se, om et besøg er nyt eller en genganger.", "2 år fra seneste besøg", Statistics),
+            new(session, "Google Analytics", "Holder sammen på sidevisningerne fra samme besøg.", "2 år fra seneste besøg", Statistics),
         ];
     }
 }

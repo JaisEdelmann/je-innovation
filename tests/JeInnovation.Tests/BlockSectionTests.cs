@@ -31,6 +31,9 @@ public class BlockSectionTests
     [InlineData("faqBlock")]
     [InlineData("ctaBlock")]
     [InlineData("cookieListBlock")]
+    [InlineData("featureSplitBlock")]
+    [InlineData("priceCardsBlock")]
+    [InlineData("contactBlock")]
     public void AnOrdinaryBlockIsASection(string alias)
     {
         Assert.False(BlockSections.IsSelfSpacing(alias));
@@ -40,7 +43,7 @@ public class BlockSectionTests
     [Fact]
     public void EveryBlockIsAccountedFor() =>
         Assert.Equal(
-            14,
+            17,
             DocTypeBuilderAliases().Count(alias =>
                 BlockSections.IsSelfSpacing(alias) || BlockSections.SectionClass(alias, null, false) is not null));
 

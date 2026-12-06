@@ -225,6 +225,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             ButtonStyle: await Dropdown(b, SiteSchema.DataTypeNames.ButtonStyle, ["mint", "outline", "moerk", "lys"]),
             GalleryVariant: await Dropdown(b, SiteSchema.DataTypeNames.GalleryVariant, ["mint", "hvid"]),
             CtaStyle: await Dropdown(b, SiteSchema.DataTypeNames.CtaStyle, ["midt", "kort"]),
+            Illustration: await Dropdown(b, SiteSchema.DataTypeNames.Illustration, ["ingen", "cms", "umbraco", "hosting", "seo"]),
+            CardLayout: await Dropdown(b, SiteSchema.DataTypeNames.CardLayout, ["gitter", "kaede"]),
+            TimelineLayout: await Dropdown(b, SiteSchema.DataTypeNames.TimelineLayout, ["faser", "afsnit"]),
             SideLinks: await b.EnsureDataTypeFromEditorAsync(SiteSchema.DataTypeNames.SideLinks,
                 Constants.PropertyEditors.Aliases.CheckBoxList, "Umb.PropertyEditorUi.CheckBoxList",
                 new Dictionary<string, object> { ["items"] = Site.SideLinks.Options.ToList() }),
@@ -280,7 +283,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 b.Prop(SiteSchema.Props.HideRule, "Skjul skillelinjen øverst", t.YesNo,
                     description: "Blokke starter med en tynd linje, så man kan se hvor et nyt afsnit begynder. Sæt kryds for at fjerne den."),
                 b.Prop(SiteSchema.Props.Background, "Baggrund", t.Background,
-                    description: "standard = sidens farve · tint = den lyse flade · accent = den fulde accentfarve."),
+                    description: "standard = den lyse flade, som sidens blokke står på · tint = hvid · accent = den mørkegrønne gradient med lys tekst (fx \"Platform og drift\")."),
                 b.Prop(SiteSchema.Props.AnchorId, "Anker-id", t.Text,
                     description: "Et kort ord uden mellemrum, fx \"hosting\". Ankermenuen kan hoppe hertil."),
             ];
@@ -310,16 +313,29 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
         var bullet = await b.CreateElementAsync(SiteSchema.Rows.Bullet, "Punkt", "icon-tag",
             [("content", "Indhold", [b.Prop("text", "Tekst", t.Text, mandatory: true)])]);
+        var bullets = await Rows(b, bullet);
+
+        PropertyType[] cardFields =
+        [
+            b.Prop("image", "Billede", t.Image),
+            b.Prop("imageAlt", "Alt-tekst", t.Text),
+            b.Prop("illustration", "Illustration", t.Illustration,
+                description: "En tegnet illustration øverst på kortet i stedet for et billede: umbraco = Umbraco-ordmærket · hosting = Danmark til Tyskland · cms = redigering i CMS'et · seo = søgeresultat og AI-svar · ingen = ingen."),
+            b.Prop("kicker", "Overlinje", t.Text,
+                description: "Den lille tekst over titlen, fx \"01\" eller \"Kapitel 1 · CMS\". På et delt kort vises den som et lille mærke."),
+            b.Prop("badge", "Mærke", t.Text,
+                description: "Et kort mærke i kortets øverste højre hjørne, fx \"DK\". Bruges i kæden. Tom = intet mærke."),
+            b.Prop("title", "Titel", t.Text, mandatory: true),
+            b.Prop("text", "Tekst", t.Textarea),
+            b.Prop("bulletsLabel", "Overskrift over punkter", t.Text),
+            b.Prop("bullets", "Punkter", bullets),
+            b.Prop("link", "Link", t.Link),
+        ];
 
         var card = await b.CreateElementAsync(SiteSchema.Rows.Card, "Kort", "icon-thumbnail-list",
-            [("content", "Indhold",
-            [
-                b.Prop("image", "Billede", t.Image),
-                b.Prop("imageAlt", "Alt-tekst", t.Text),
-                b.Prop("title", "Titel", t.Text, mandatory: true),
-                b.Prop("text", "Tekst", t.Textarea),
-                b.Prop("link", "Link", t.Link),
-            ])]);
+            [("content", "Indhold", cardFields)]);
+        await b.EnsureTabAsync(card, "content", "Indhold", cardFields);
+        await b.SyncPropertiesAsync(card, cardFields);
 
         var review = await b.CreateElementAsync(SiteSchema.Rows.Review, "Anmeldelse", "icon-chat",
             [("content", "Indhold",
@@ -341,14 +357,21 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 description: "mint = citatet på accentfarve · hvid = citatet på hvid."),
             ])]);
 
+        PropertyType[] timelineFields =
+        [
+            b.Prop("period", "Periode / nummer", t.Text,
+                description: "Står forrest: i en fase det runde nummer (\"01\"), i et afsnit den lille grønne overskrift (\"Dataansvarlig\")."),
+            b.Prop("heading", "Overskrift", t.Text),
+            b.Prop("text", "Tekst", t.Textarea),
+            b.Prop("deliverable", "Leverance", t.Text,
+                description: "Det, fasen afleverer, fx \"Godkendt design af alle sider\". Vises som et lille mærke. Tom = intet mærke."),
+            b.Prop("isQuote", "Vis som citat", t.YesNo),
+        ];
+
         var timeline = await b.CreateElementAsync(SiteSchema.Rows.Timeline, "Tidslinje-punkt", "icon-time",
-            [("content", "Indhold",
-            [
-                b.Prop("period", "Periode", t.Text),
-                b.Prop("heading", "Overskrift", t.Text),
-                b.Prop("text", "Tekst", t.Textarea),
-                b.Prop("isQuote", "Vis som citat", t.YesNo),
-            ])]);
+            [("content", "Indhold", timelineFields)]);
+        await b.EnsureTabAsync(timeline, "content", "Indhold", timelineFields);
+        await b.SyncPropertiesAsync(timeline, timelineFields);
 
         var value = await b.CreateElementAsync(SiteSchema.Rows.Value, "Værdi", "icon-hearts",
             [("content", "Indhold",
@@ -371,16 +394,40 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 b.Prop("anchorId", "Anker-id", t.Text, mandatory: true),
             ])]);
 
+        var fact = await b.CreateElementAsync(SiteSchema.Rows.Fact, "Faktum", "icon-list",
+            [("content", "Indhold",
+            [
+                b.Prop("label", "Betegnelse", t.Text, mandatory: true,
+                    description: "Den lille tekst til venstre, fx \"Branche\" eller \"CMS\"."),
+                b.Prop("value", "Værdi", t.Text, mandatory: true),
+                b.Prop("link", "Link", t.Link,
+                    description: "Gør værdien til et link, fx til kundens website. Tom = ren tekst."),
+            ])]);
+
+        var price = await b.CreateElementAsync(SiteSchema.Rows.Price, "Pris", "icon-coins",
+            [("content", "Indhold",
+            [
+                b.Prop("label", "Betegnelse", t.Text, mandatory: true,
+                    description: "Den lille tekst øverst, fx \"Opstart\" eller \"Drift\"."),
+                b.Prop("amount", "Beløb", t.Text, mandatory: true,
+                    description: "Skrives som det skal stå, fx \"Fra 10.000 kr.\"."),
+                b.Prop("unit", "Efter beløbet", t.Text,
+                    description: "Den lille tekst efter beløbet, fx \"pr. måned ekskl. moms\"."),
+                b.Prop("text", "Hvad prisen dækker", t.Textarea),
+            ])]);
+
         return new RowTypes(
             Buttons: await Rows(b, button),
-            Bullets: await Rows(b, bullet),
+            Bullets: bullets,
             Cards: await Rows(b, card),
             Reviews: await Rows(b, review),
             Gallery: await Rows(b, gallery),
             Timeline: await Rows(b, timeline),
             Values: await Rows(b, value),
             Faq: await Rows(b, faq),
-            Anchors: await Rows(b, anchor));
+            Anchors: await Rows(b, anchor),
+            Facts: await Rows(b, fact),
+            Prices: await Rows(b, price));
     }
 
     /// <summary>A block list over one row element type, with no settings model - rows have no label.</summary>
@@ -390,7 +437,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             [new BlockDefinition(rowType.Key, null, BlockEditorLabels.For(rowType.Alias, rowType.Name!))]);
 
     /// <summary>
-    ///     The fourteen blocks, in the order <see cref="DocTypeBuilder.BlockAliases" /> lists them -
+    ///     The seventeen blocks, in the order <see cref="DocTypeBuilder.BlockAliases" /> lists them -
     ///     a test fails if this method ever creates a different set.
     /// </summary>
     private async Task<IReadOnlyList<IContentType>> EnsureBlockElementTypesAsync(
@@ -409,11 +456,16 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 b.Prop("poster", "Videoens stillbillede", t.Image),
                 b.Prop("image", "Billede", t.Image),
                 b.Prop("imageAlt", "Alt-tekst", t.Text),
-                b.Prop("kicker", "Overlinje", t.Text),
+                b.Prop("kicker", "Overlinje", t.Text,
+                    description: "Den lille tekst i pillen over overskriften, fx \"Ydelser\"."),
                 b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text,
+                    description: "Gentag de ord fra overskriften, der skal stå i grønt, fx \"der stiller krav.\". De skal stå præcis sådan i overskriften. Tom = ingen fremhævning."),
                 b.Prop("text", "Tekst", t.Textarea),
                 b.Prop("height", "Højde", t.HeroHeight,
-                    description: "fuld = næsten hele skærmen (til forsiden) · halv = en lavere top (til undersider)."),
+                    description: "fuld = forsidens store top med knapper og illustration · halv = undersidernes top, hvor den næste blok lægger sig op over kanten."),
+                b.Prop("illustration", "Illustration", t.Illustration,
+                    description: "Kun ved fuld højde: cms = redigering i CMS'et, der lægger sig ned over den lyse flade. Vælges billede eller video, vises det i stedet. ingen = ingen."),
                 b.Prop("buttons", "Knapper", rows.Buttons),
             ])]),
 
@@ -427,8 +479,8 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 b.Prop("images", "Billeder (1-3)", t.Images),
                 b.Prop("imagePlaceholder", "Tekst i en tom billedplads", t.Text,
                     description: "Vises som en stiplet plads mellem billederne - til et billede der mangler endnu."),
-                b.Prop("showContactRows", "Vis ring/skriv/Instagram", t.YesNo,
-                    description: "Rækkerne hentes fra Forside-noden."),
+                b.Prop("showContactRows", "Vis kontaktoplysninger", t.YesNo,
+                    description: "E-mail, telefon, adresse og CVR under teksten. Hentes fra Forside-noden."),
                 b.Prop("button", "Knap", t.Link),
                 b.Prop("buttonText", "Knaptekst", t.Text),
                 b.Prop("link", "Pil-link ved siden af knappen", t.Link),
@@ -447,19 +499,50 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 b.Prop("text", "Tekst", t.RichText),
                 b.Prop("bulletsLabel", "Overskrift over punkter", t.Text),
                 b.Prop("bullets", "Punkter", rows.Bullets),
+                b.Prop("facts", "Fakta", rows.Facts,
+                    description: "Rækker som \"Branche · Frisørsalon\". Med billede står de under overskriften; uden billede står de i højre side."),
                 b.Prop("button", "Knap", t.Link),
                 b.Prop("buttonText", "Knaptekst", t.Text),
                 b.Prop("reverse", "Byt om på billede og tekst", t.YesNo),
+            ])]),
+
+            await b.CreateElementAsync("featureSplitBlock", "Delt kort", "icon-application-window-alt",
+            [("content", "Indhold",
+            [
+                b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text,
+                    description: "Gentag de ord fra overskriften, der skal stå i grønt, fx \"der stiller krav.\". De skal stå præcis sådan i overskriften. Tom = ingen fremhævning."),
+                b.Prop("text", "Tekst ved siden af", t.Textarea),
+                b.Prop("illustration", "Illustration", t.Illustration,
+                    description: "Den mørke flade i kortets venstre side: seo = søgeresultat og AI-svar · cms = redigering i CMS'et · umbraco · hosting. Vælges et billede, vises det i stedet."),
+                b.Prop("image", "Billede", t.Image),
+                b.Prop("imageAlt", "Alt-tekst", t.Text),
+                b.Prop("columns", "Spalter", rows.Cards,
+                    description: "Spalterne i kortets højre side. Overlinjen vises som et lille mærke, fx \"SEO\"."),
             ])]),
 
             await b.CreateElementAsync("cardGridBlock", "Kortgitter", "icon-thumbnails",
             [("content", "Indhold",
             [
                 b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text,
+                    description: "Gentag de ord fra overskriften, der skal stå i grønt, fx \"der stiller krav.\". De skal stå præcis sådan i overskriften. Tom = ingen fremhævning."),
                 b.Prop("text", "Tekst ved siden af", t.Textarea),
                 b.Prop("link", "Link ved siden af", t.Link),
                 b.Prop("linkText", "Linktekst", t.Text),
+                b.Prop("layout", "Kortenes form", t.CardLayout,
+                    description: "gitter = hvide kort ved siden af hinanden · kaede = kort på en række med pile imellem (fx forsyningskæden)."),
                 b.Prop("cards", "Kort", rows.Cards),
+            ])]),
+
+            await b.CreateElementAsync("priceCardsBlock", "Priskort", "icon-coins",
+            [("content", "Indhold",
+            [
+                b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text,
+                    description: "Gentag de ord fra overskriften, der skal stå i grønt, fx \"der stiller krav.\". De skal stå præcis sådan i overskriften. Tom = ingen fremhævning."),
+                b.Prop("text", "Tekst ved siden af", t.Textarea),
+                b.Prop("prices", "Priser", rows.Prices),
             ])]),
 
             await b.CreateElementAsync("quoteBlock", "Citatbånd", "icon-quote",
@@ -503,6 +586,8 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             [("content", "Indhold",
             [
                 b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("layout", "Form", t.TimelineLayout,
+                    description: "faser = et kort pr. punkt med rundt nummer og leverance (fx arbejdsmetoden) · afsnit = ét hvidt kort med punkterne som afsnit (fx privatlivspolitikken)."),
                 b.Prop("items", "Punkter", rows.Timeline),
             ])]),
 
@@ -510,6 +595,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             [("content", "Indhold",
             [
                 b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("text", "Tekst ved siden af", t.Textarea),
                 b.Prop("items", "Værdier", rows.Values),
             ])]),
 
@@ -523,11 +609,23 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             await b.CreateElementAsync("anchorMenuBlock", "Ankermenu", "icon-link",
             [("content", "Indhold", [b.Prop("items", "Punkter", rows.Anchors)])]),
 
+            // The company's own contact data comes from the Forside node; the block has no field for it.
+            await b.CreateElementAsync("contactBlock", "Kontakt", "icon-phone",
+            [("content", "Indhold",
+            [
+                b.Prop("infoHeading", "Overskrift over kontaktoplysningerne", t.Text,
+                    description: "E-mail, telefon, adresse og CVR hentes fra Forside-noden."),
+                b.Prop("formHeading", "Overskrift over formularen", t.Text,
+                    description: "Formularen selv er endnu ikke bygget; indtil da står der en pladsholder."),
+            ])]),
+
             await b.CreateElementAsync("ctaBlock", "Opfordring", "icon-megaphone",
             [("content", "Indhold",
             [
                 b.Prop("heading", "Overskrift", t.Text),
                 b.Prop("text", "Tekst", t.Textarea),
+                b.Prop("link", "Pil-link under teksten", t.Link),
+                b.Prop("linkText", "Pil-linkets tekst", t.Text),
                 b.Prop("button", "Knap", t.Link),
                 b.Prop("buttonText", "Knaptekst", t.Text),
                 b.Prop("style", "Form", t.CtaStyle,
@@ -537,8 +635,31 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
             // The cookies themselves come from CookieCatalog, so the only field is the heading.
             await b.CreateElementAsync("cookieListBlock", "Cookieoversigt", "icon-lock",
-            [("content", "Indhold", [b.Prop("heading", "Overskrift", t.Text)])]),
+            [("content", "Indhold",
+            [
+                b.Prop("heading", "Overskrift", t.Text),
+                b.Prop("text", "Tekst over oversigten", t.Textarea,
+                    description: "Tom = en kort standardtekst om, hvad cookies er."),
+                b.Prop("note", "Note nederst", t.Text,
+                    description: "En lille linje under oversigten, fx \"Senest opdateret december 2026.\"."),
+            ])]),
         };
+
+        // Fields added with the JE Innovation design. A block's element type is only created once, so an
+        // install that already booted gets them here.
+        foreach ((string alias, PropertyType[] fields) in new (string, PropertyType[])[]
+                 {
+                     ("heroBlock", [b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text), b.Prop("illustration", "Illustration", t.Illustration)]),
+                     ("showcaseBlock", [b.Prop("facts", "Fakta", rows.Facts)]),
+                     ("cardGridBlock", [b.Prop("headingHighlight", "Fremhævet del af overskriften", t.Text), b.Prop("layout", "Kortenes form", t.CardLayout)]),
+                     ("timelineBlock", [b.Prop("layout", "Form", t.TimelineLayout)]),
+                     ("valuesBlock", [b.Prop("text", "Tekst ved siden af", t.Textarea)]),
+                     ("ctaBlock", [b.Prop("link", "Pil-link under teksten", t.Link), b.Prop("linkText", "Pil-linkets tekst", t.Text)]),
+                     ("cookieListBlock", [b.Prop("text", "Tekst over oversigten", t.Textarea), b.Prop("note", "Note nederst", t.Text)]),
+                 })
+        {
+            await b.EnsureTabAsync(blocks.Single(block => block.Alias == alias), "content", "Indhold", fields);
+        }
 
         // Added after the blocks first shipped: reaches an install that already booted.
         IContentType quoteBlock = blocks.Single(block => block.Alias == "quoteBlock");
@@ -590,13 +711,24 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         // booted before they existed gets them here.
         await b.SyncPropertiesAsync(seo, seoFields);
 
+        PropertyType[] navigationFields =
+        [
+            b.Prop(SiteSchema.Props.HideFromNavigation, "Skjul siden i menuen", t.YesNo,
+                description: "Siden kan stadig åbnes og linkes til, men står ikke i menuen."),
+            b.Prop(SiteSchema.Props.ShowMegaMenu, "Vis mega-menu", t.YesNo,
+                description: "Sæt kryds for at vise kortene fra sidens første Kortgitter som en mega-menu under sidens menupunkt (fx Ydelser). Uden kryds er menupunktet et almindeligt link."),
+            b.Prop(SiteSchema.Props.MenuFeature, "Fremhævet side i mega-menuen", t.ContentPicker,
+                description: "Vises som det mørke kort til højre i mega-menuen, med sidens navn og overskrift. Tom = intet mørkt kort."),
+            b.Prop(SiteSchema.Props.MenuFeatureText, "Linktekst på det mørke kort", t.Text,
+                description: "Fx \"Læs om platformen\". Tom = \"Læs mere\"."),
+        ];
+
         var navigation = await b.CreateAsync(
             SiteSchema.Compositions.Navigation, "Navigation", false, null, null,
-            [("navigation", "Navigation",
-            [
-                b.Prop(SiteSchema.Props.HideFromNavigation, "Skjul siden i menuen", t.YesNo,
-                description: "Siden kan stadig åbnes og linkes til, men står ikke i menuen."),
-            ])]);
+            [("navigation", "Navigation", navigationFields)]);
+
+        // The mega-menu fields came with the JE Innovation design; an install that already booted gets them here.
+        await b.EnsureTabAsync(navigation, "navigation", "Navigation", navigationFields);
 
         var page = await b.CreateAsync(
             SiteSchema.DocTypes.Page, "Side", false, SiteSchema.DocTypes.Page, seo,
@@ -630,17 +762,20 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         // them in ColorPalette, so the editor never has to keep twenty colours in step by hand.
         PropertyType[] colors =
         [
-            b.Prop(SettingsAliases.ColorBackground, "Baggrund", t.Color,
-                description: "Sidens grundfarve. Hold den lys. Tom = sandfarven."),
+            b.Prop(SettingsAliases.ColorBackground, "Kort og hvide flader", t.Color,
+                description: "Kortene og de hvide flader. Hold den lys. Tom = hvid."),
             b.Prop(SettingsAliases.ColorText, "Tekst", t.Color,
-                description: "Overskrifter, brødtekst og de mørke knapper. Er den for lys til at kunne læses, gøres den automatisk mørkere."),
-            b.Prop(SettingsAliases.ColorAccent, "Accentfarve", t.Color,
-                description: "Topbjælken, de fyldte knapper og blokke med baggrunden \"accent\". Der står mørk tekst på, så vælg en mellemlys farve."),
+                description: "Overskrifter, brødtekst og de mørke knapper. Den mørke top og footeren blandes ud fra den. Er den for lys til at kunne læses, gøres den automatisk mørkere."),
+            b.Prop(SettingsAliases.ColorAccent, "Lys accentfarve", t.Color,
+                description: "\"Book et møde\"-knappen, de fremhævede ord og mærkerne på den mørke top. Der står mørk tekst på, så vælg en lys farve."),
             b.Prop(SettingsAliases.ColorSurface, "Lys flade", t.Color,
-                description: "Footeren, citatbåndet og blokke med baggrunden \"tint\"."),
+                description: "Den lyse flade, som alle sidens blokke står på. Tom = den lyse grågrønne."),
             b.Prop(SettingsAliases.ColorLink, "Links og fremhævet tekst", t.Color,
-                description: "Er den for lys til at kunne læses, gøres den automatisk mørkere."),
+                description: "Links, prikker og de fremhævede ord på den lyse flade. Er den for lys til at kunne læses, gøres den automatisk mørkere."),
         ];
+
+        var headerButton = b.Prop(SettingsAliases.HeaderButton, "Knap i menuen", t.Link,
+            description: "Den runde knap yderst til højre i menuen, fx \"Book et møde\" til siden Kontakt. Linkets navn er knappens tekst. Tom = ingen knap.");
 
         var home = await b.CreateAsync(
             SiteSchema.DocTypes.Home, "Forside", true, SiteSchema.DocTypes.Home, seo,
@@ -680,6 +815,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
                 ("appearance", "Udseende",
                 [
                     .. colors,
+                    headerButton,
                     b.Prop(SettingsAliases.TitleTemplate, "Titelskabelon, fx \"{0} · JE Innovation\"", t.Text,
                         description: "{0} erstattes af sidens navn. Bruges på alle sider, der ikke selv har en titel."),
                     b.Prop(SettingsAliases.DefaultShareImage, "Standard delebillede", t.Image,
@@ -702,13 +838,17 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         await b.EnsureTabAsync(home, "statistics", "Statistik og cookies", statistics);
 
         // The colour pickers replaced the dropdown of four seasonal schemes. When they are new to
-        // this install they are filled with the sand colours, so the site keeps its look and every
+        // this install they are filled with the Skovgrøn colours, so the site keeps its look and every
         // picker opens on the colour the site shows today. They head the "Udseende" tab - an
         // install that first got them on a "Farver" tab of their own has them moved there.
         _colorsAdded = home.PropertyTypeExists(SettingsAliases.ColorBackground) is false;
         await b.EnsureTabAsync(home, "appearance", "Udseende", colors);
         await b.RemovePropertiesAsync(home, SiteSchema.Props.ColorScheme);
         await b.PlaceFirstInTabAsync(home, "appearance", colors.Select(c => c.Alias).ToArray());
+
+        // The colours were re-captioned for the JE Innovation design, and the menu button came with it.
+        await b.SyncPropertiesAsync(home, colors);
+        await b.EnsureTabAsync(home, "appearance", "Udseende", [headerButton]);
     }
 
     // =====================================================================================
@@ -732,14 +872,14 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
         if (_colorsAdded && home.GetValue(SettingsAliases.ColorBackground) is null)
         {
-            home.SetValue(SettingsAliases.ColorBackground, ColorPalette.Sand.Background);
-            home.SetValue(SettingsAliases.ColorText, ColorPalette.Sand.Text);
-            home.SetValue(SettingsAliases.ColorAccent, ColorPalette.Sand.Accent);
-            home.SetValue(SettingsAliases.ColorSurface, ColorPalette.Sand.Surface);
-            home.SetValue(SettingsAliases.ColorLink, ColorPalette.Sand.Link);
+            home.SetValue(SettingsAliases.ColorBackground, ColorPalette.Forest.Background);
+            home.SetValue(SettingsAliases.ColorText, ColorPalette.Forest.Text);
+            home.SetValue(SettingsAliases.ColorAccent, ColorPalette.Forest.Accent);
+            home.SetValue(SettingsAliases.ColorSurface, ColorPalette.Forest.Surface);
+            home.SetValue(SettingsAliases.ColorLink, ColorPalette.Forest.Link);
             _contentService.Save(home);
             _contentService.Publish(home, ["*"]);
-            _logger.LogInformation("Filled the colour pickers with the sand colours.");
+            _logger.LogInformation("Filled the colour pickers with the Skovgrøn colours.");
         }
 
         if (_contentService.GetById(SiteSeedKeys.NotFoundNode) is null)
@@ -929,6 +1069,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         IDataType ButtonStyle,
         IDataType GalleryVariant,
         IDataType CtaStyle,
+        IDataType Illustration,
+        IDataType CardLayout,
+        IDataType TimelineLayout,
         IDataType SideLinks,
         IDataType SeoTitle,
         IDataType SeoDescription);
@@ -943,5 +1086,7 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         IDataType Timeline,
         IDataType Values,
         IDataType Faq,
-        IDataType Anchors);
+        IDataType Anchors,
+        IDataType Facts,
+        IDataType Prices);
 }

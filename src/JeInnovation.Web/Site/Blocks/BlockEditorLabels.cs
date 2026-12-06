@@ -23,19 +23,23 @@ public static class BlockEditorLabels
         // Rows inside a block
         [SiteSchema.Rows.Button] = "{=text}",
         [SiteSchema.Rows.Bullet] = "{=text}",
-        [SiteSchema.Rows.Card] = "{=title}",
+        [SiteSchema.Rows.Card] = "{=kicker} {=title}",
         [SiteSchema.Rows.Review] = "{=name} – {=text | truncate:40}",
         [SiteSchema.Rows.Gallery] = "{=imageAlt}{=quote | truncate:40}",
         [SiteSchema.Rows.Timeline] = "{=period} {=heading}",
         [SiteSchema.Rows.Value] = "{=title}",
         [SiteSchema.Rows.Faq] = "{=question}",
         [SiteSchema.Rows.Anchor] = "{=text}",
+        [SiteSchema.Rows.Fact] = "{=label}: {=value}",
+        [SiteSchema.Rows.Price] = "{=label} – {=amount}",
 
         // The page's blocks
         ["heroBlock"] = "{=heading}",
         ["textImagesBlock"] = "{=heading}",
         ["showcaseBlock"] = "{=heading}",
+        ["featureSplitBlock"] = "{=heading}",
         ["cardGridBlock"] = "{=heading}",
+        ["priceCardsBlock"] = "{=heading}",
         ["quoteBlock"] = "{=quote | truncate:50}",
         ["imageBandBlock"] = "{=text | truncate:50}",
         ["reviewsBlock"] = "{=heading}",
@@ -43,6 +47,7 @@ public static class BlockEditorLabels
         ["timelineBlock"] = "{=heading}",
         ["valuesBlock"] = "{=heading}",
         ["faqBlock"] = "{=heading}",
+        ["contactBlock"] = "{=infoHeading}",
         ["ctaBlock"] = "{=heading}",
         ["cookieListBlock"] = "{=heading}",
     };

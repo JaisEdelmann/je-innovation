@@ -43,6 +43,8 @@ public static class SiteSchema
         public const string Value = "valueRow";
         public const string Faq = "faqRow";
         public const string Anchor = "anchorRow";
+        public const string Fact = "factRow";
+        public const string Price = "priceRow";
     }
 
     /// <summary>
@@ -56,6 +58,15 @@ public static class SiteSchema
 
         /// <summary>Keeps a page out of the generated menus.</summary>
         public const string HideFromNavigation = "hideFromNavigation";
+
+        /// <summary>Shows the cards of the page's first Kortgitter as a mega-menu under its menu item.</summary>
+        public const string ShowMegaMenu = "showMegaMenu";
+
+        /// <summary>The page shown as the dark card on the right of that mega-menu.</summary>
+        public const string MenuFeature = "menuFeature";
+
+        /// <summary>The link text on the dark card, e.g. "Læs om platformen".</summary>
+        public const string MenuFeatureText = "menuFeatureText";
 
         // ---- the block settings model ----
         public const string Label = "label";
@@ -107,6 +118,9 @@ public static class SiteSchema
         public const string SideLinks = "Links i højre side";
         public const string SeoDescription = "SEO-beskrivelse";
         public const string Link = "Link";
+        public const string Illustration = "Illustration";
+        public const string CardLayout = "Kortlayout";
+        public const string TimelineLayout = "Tidslinjens form";
 
         public static string RowsOf(string rowAlias) => $"Rækker: {rowAlias}";
     }

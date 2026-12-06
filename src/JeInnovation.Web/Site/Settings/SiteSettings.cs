@@ -57,6 +57,9 @@ public class SiteSettings
     public string? TitleTemplate => Text(SettingsAliases.TitleTemplate);
     public MediaWithCrops? DefaultShareImage => _root.Value<MediaWithCrops>(SettingsAliases.DefaultShareImage);
 
+    /// <summary>The round button at the right of the menu, e.g. "Book et møde" to Kontakt. Null = no button.</summary>
+    public Link? HeaderButton => _root.Value<Link>(SettingsAliases.HeaderButton);
+
     public IPublishedContent? PrivacyPage => _root.Value<IPublishedContent>(SettingsAliases.PrivacyPage);
     /// <summary>An optional cookie policy page; the popup's "Vis detaljer" lists the cookies either way.</summary>
     public IPublishedContent? CookiePage => _root.Value<IPublishedContent>(SettingsAliases.CookiePage);
@@ -76,11 +79,12 @@ public class SiteSettings
 
     /// <summary>What the cookie banner says. The editor can word it; this is the default.</summary>
     public string ConsentText => Text(SettingsAliases.ConsentText)
-        ?? "Må vi bruge cookies til anonym statistik? Så kan vi se, hvilke sider der bliver læst, "
-           + "og gøre siden bedre. Det er helt frivilligt – siden virker lige godt uden.";
+        ?? "Nødvendige cookies får sitet til at virke. Med jeres samtykke bruger vi også Google Analytics "
+           + "til statistik. Vælg selv, hvad I vil tillade — I kan altid ændre det under Cookieindstillinger "
+           + "nederst på siden.";
 
     /// <summary>
-    ///     The five colours from the "Udseende" tab. A blank or unreadable field is the sand colour, so
+    ///     The five colours from the "Udseende" tab. A blank or unreadable field is the Skovgrøn colour, so
     ///     a fresh install and a typo both render the design the customer approved.
     /// </summary>
     public ColorPalette Colors => ColorPalette.From(

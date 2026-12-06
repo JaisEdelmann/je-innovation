@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace JeInnovation.Tests;
 
 /// <summary>
-///     Three blocks show the company's own contact data without it being re-typed into a page:
-///     Tekst &amp; billeder (the contact rows), Citatbånd and Opfordring ("Links i højre side") read
+///     Four blocks show the company's own contact data without it being re-typed into a page:
+///     Tekst &amp; billeder (the contact rows), Citatbånd, Opfordring ("Links i højre side") and Kontakt read
 ///     the root and have no fields of their own for any of it. If one of them ever grows a "phone"
 ///     or "email" property, the no-double-entry rule is broken in the one place an editor would
 ///     never think to look.
@@ -12,7 +12,7 @@ namespace JeInnovation.Tests;
 public class RootReadingBlockTests
 {
     private static readonly string[] RootReadingBlocks =
-        ["textImagesBlock", "quoteBlock", "ctaBlock"];
+        ["textImagesBlock", "quoteBlock", "ctaBlock", "contactBlock"];
 
     private static readonly string[] RootOwnedFields =
         ["phone", "email", "address", "postalCode", "city", "cvr", "latitude", "longitude", "instagramUrl", "facebookUrl"];

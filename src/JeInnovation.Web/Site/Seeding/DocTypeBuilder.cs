@@ -19,7 +19,7 @@ public class DocTypeBuilder
     private static readonly Guid UserKey = Constants.Security.SuperUserKey;
 
     /// <summary>
-    ///     The fourteen block element types, in the order the editor meets them in the block picker.
+    ///     The seventeen block element types, in the order the editor meets them in the block picker.
     ///     Each one has a partial of the same name in <c>Views/Partials/blocklist/</c>; a unit test
     ///     fails if the two lists ever disagree.
     /// </summary>
@@ -28,7 +28,9 @@ public class DocTypeBuilder
         "heroBlock",
         "textImagesBlock",
         "showcaseBlock",
+        "featureSplitBlock",
         "cardGridBlock",
+        "priceCardsBlock",
         "quoteBlock",
         "imageBandBlock",
         "reviewsBlock",
@@ -37,6 +39,7 @@ public class DocTypeBuilder
         "valuesBlock",
         "faqBlock",
         "anchorMenuBlock",
+        "contactBlock",
         "ctaBlock",
         "cookieListBlock",
     ];

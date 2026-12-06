@@ -12,7 +12,7 @@ public class BlockPartialCoverageTests
     private static string PartialsDir => RepoPath.Combine("src/JeInnovation.Web/Views/Partials/blocklist");
 
     [Fact]
-    public void ThereAreFourteenBlocks() => Assert.Equal(14, DocTypeBuilder.BlockAliases.Count);
+    public void ThereAreSeventeenBlocks() => Assert.Equal(17, DocTypeBuilder.BlockAliases.Count);
 
     [Fact]
     public void EveryBlockAliasHasARenderingPartial()

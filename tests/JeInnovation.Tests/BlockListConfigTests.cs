@@ -258,7 +258,7 @@ public class BlockListConfigTests
     [Fact]
     public void ALabelIsTheBlocksNameFollowedByItsOwnWords()
     {
-        Assert.Equal("Kort · {=title}", BlockEditorLabels.For("cardRow", "Kort"));
+        Assert.Equal("Kort · {=kicker} {=title}", BlockEditorLabels.For("cardRow", "Kort"));
         Assert.Equal("Ankermenu", BlockEditorLabels.For("anchorMenuBlock", "Ankermenu"));
     }
 }

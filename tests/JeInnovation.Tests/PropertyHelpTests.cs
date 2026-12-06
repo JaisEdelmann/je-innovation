@@ -79,6 +79,8 @@ public class PropertyHelpTests
     [InlineData("\"imagePosition\"")]
     [InlineData("\"style\"")]
     [InlineData("\"variant\"")]
+    [InlineData("\"layout\"")]
+    [InlineData("\"illustration\"")]
     public void EveryTokenDropdownTranslatesItsValues(string reference)
     {
         // The stored values are machine tokens (billede/video, foer/efter, moerk) precisely so the

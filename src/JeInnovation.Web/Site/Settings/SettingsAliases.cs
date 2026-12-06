@@ -42,6 +42,9 @@ public static class SettingsAliases
     public const string TitleTemplate = "titleTemplate";
     public const string DefaultShareImage = "defaultShareImage";
 
+    // ---- the round button at the right of the menu ("Book et møde") ----
+    public const string HeaderButton = "headerButton";
+
     // ---- legal pages ----
     public const string PrivacyPage = "privacyPage";
     public const string CookiePage = "cookiePage";
@@ -58,7 +61,7 @@ public static class SettingsAliases
         SiteName, LegalName, SiteDescription, Cvr,
         InstagramUrl, InstagramHandle, FacebookUrl,
         ColorBackground, ColorText, ColorAccent, ColorSurface, ColorLink,
-        AllowIndexing, TitleTemplate, DefaultShareImage,
+        AllowIndexing, TitleTemplate, DefaultShareImage, HeaderButton,
         PrivacyPage, CookiePage,
         GoogleTagId, ConsentText,
     ];
