@@ -35,12 +35,17 @@
   }
 
   /* ---------- Mega-menu (fx Ydelser) ----------
-     Knappen i menuen åbner kortene under headeren. Lukkes med Escape, ved klik udenfor,
-     når musen forlader menuen, eller når en anden åbnes. */
+     Menupunktet er et link til siden selv; pilen ved siden af åbner kortene under headeren.
+     Med mus åbnes de også, når man holder over punktet, og lukkes lidt efter, man har forladt
+     både punkt og panel. Lukkes ellers med Escape, ved klik udenfor, eller når en anden åbnes. */
   var megaButtons = document.querySelectorAll('[data-mega-open]');
   if (megaButtons.length) {
     var openMega = null;
+    var openedAt = 0;
+    var closeTimer = null;
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var closeMega = function (focusButton) {
+      clearTimeout(closeTimer);
       if (!openMega) return;
       var panel = document.getElementById(openMega.getAttribute('aria-controls'));
       if (panel) panel.hidden = true;
@@ -48,26 +53,56 @@
       if (focusButton) openMega.focus();
       openMega = null;
     };
+    var showMega = function (button) {
+      clearTimeout(closeTimer);
+      if (openMega === button) return;
+      closeMega(false);
+      document.getElementById(button.getAttribute('aria-controls')).hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      openMega = button;
+      openedAt = Date.now();
+    };
+    var closeSoon = function () {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () { closeMega(false); }, 180);
+    };
     megaButtons.forEach(function (button) {
       var panel = document.getElementById(button.getAttribute('aria-controls'));
       if (!panel) return;
+      var item = button.closest('[data-mega-item]');
       button.addEventListener('click', function (e) {
         e.stopPropagation();
-        var wasOpen = openMega === button;
-        closeMega(false);
-        if (wasOpen) return;
-        panel.hidden = false;
-        button.setAttribute('aria-expanded', 'true');
-        openMega = button;
+        // Et klik lige efter hover-åbningen skal ikke lukke panelet igen.
+        if (openMega === button && Date.now() - openedAt > 400) closeMega(false);
+        else showMega(button);
       });
-      panel.addEventListener('mouseleave', function () { closeMega(false); });
       panel.addEventListener('click', function (e) { e.stopPropagation(); });
+      if (canHover) {
+        [item, panel].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener('mouseenter', function () { showMega(button); });
+          el.addEventListener('mouseleave', closeSoon);
+        });
+      } else {
+        panel.addEventListener('mouseleave', function () { closeMega(false); });
+      }
     });
     document.addEventListener('click', function () { closeMega(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeMega(true);
     });
   }
+
+  /* ---------- Undermenu i mobilmenuen ---------- */
+  document.querySelectorAll('[data-sub-open]').forEach(function (button) {
+    var list = document.getElementById(button.getAttribute('aria-controls'));
+    if (!list) return;
+    button.addEventListener('click', function () {
+      var open = list.hidden;
+      list.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
 
   /* ---------- Karrusel (anmeldelser) ----------
      Uden JavaScript står alle citater under hinanden. Her vises ét ad gangen med pile og

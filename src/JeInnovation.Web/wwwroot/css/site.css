@@ -353,20 +353,26 @@ body.has-hero .site-top { position: absolute; top: 0; left: 0; right: 0; }
 }
 .nav__link[aria-current="page"],
 .nav__link.is-current { color: var(--white); border-bottom-color: var(--acc2); }
-.nav__toggle {
+.nav__item { display: inline-flex; align-items: center; gap: 2px; }
+.nav__chev {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin-bottom: 4px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
 	background: none;
-	border-top: 0;
-	border-left: 0;
-	border-right: 0;
+	color: var(--on-dark-muted);
 	cursor: pointer;
-	font: inherit;
-	font-weight: 500;
 }
-.nav__toggle[aria-expanded="true"] { color: var(--white); }
-.nav__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav__chev svg { transition: transform .2s; }
+.nav__chev:hover,
+.nav__chev[aria-expanded="true"] { color: var(--white); }
+.nav__chev[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav__chev:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
 
 .burger {
 	display: none;
@@ -483,6 +489,38 @@ body.has-hero .site-top { position: absolute; top: 0; left: 0; right: 0; }
 }
 .mobile-menu__links a[aria-current="page"] { color: var(--acc2); }
 .mobile-menu__links span { font-size: 20px; color: var(--on-dark-muted); }
+.mobile-menu__row {
+	display: flex;
+	align-items: center;
+	border-bottom: 1px solid var(--on-dark-line);
+}
+.mobile-menu__row a { flex: 1; border-bottom: 0; }
+.mobile-menu__chev {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	margin-right: -12px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--on-dark-muted);
+	cursor: pointer;
+}
+.mobile-menu__chev svg { transition: transform .2s; }
+.mobile-menu__chev[aria-expanded="true"] { color: var(--white); }
+.mobile-menu__chev[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mobile-menu__sub { list-style: none; margin: 0; padding: 4px 0 12px 16px; border-bottom: 1px solid var(--on-dark-line); }
+.mobile-menu__sub a {
+	min-height: 46px;
+	border-bottom: 0;
+	font-size: 18px;
+	letter-spacing: 0;
+	color: var(--on-dark-muted);
+}
+.mobile-menu__sub a:hover { color: var(--white); }
+.mobile-menu__sub span { font-size: 16px; }
 .mobile-menu .btn--block { margin-top: 32px; height: 54px; }
 .mobile-menu__contact {
 	margin-top: 28px;
