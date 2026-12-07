@@ -207,7 +207,6 @@ public class ContentAuthor
         [
             new Field("reviews", Rows(SiteSchema.Rows.Review,
                 Review("Vi har fået et website, der ligner salonen — roligt og indbydende. Kunderne finder let vej til booking, og jeg retter selv åbningstider og priser, når der sker noget nyt.", "Stina Hair Studio", "Frisørsalon"),
-                Review("De forstod mit logo og mit brand fra første møde. Det nye site føles som klinikken, og kunderne finder nemt behandlinger, priser og gavekort.", "ChaiChai Studio", "Skønhedsklinik"),
                 Review("Vi fik samlet værksted og webshop i én løsning med et designsystem, der holder hele vejen. Og når vi skal have noget nyt, er der en fast kontaktperson, der kender sitet.", "JE Performance", "Motorsport og e-handel"))),
             new Field("linkText", "Se alle referencer"),
             new Field("link", InternalLink("Referencer", "/referencer/")),
@@ -236,14 +235,7 @@ public class ContentAuthor
             ("stinahairstudio.dk", "https://stinahairstudio.dk"),
             ["Videoforside, ydelser og anmeldelser", "Integration med onlinebooking", "Cookie-samtykke og statistik efter accept", "Hosting i Tyskland med automatiseret udrulning"]);
 
-        Case(blocks, "02 · Skønhedsklinik", "chai", "chaichai-studio", "ChaiChai Studio",
-            "Et nyt website bygget på klinikkens eget brand.",
-            "Klinikken havde et stærkt logo, men et website, der ikke levede op til det. Det nye udtryk tager udgangspunkt i det runde logo: lette versaler, skarpe hjørner og en mørk hero. Behandlinger, prisliste, gavekort og anmeldelser er samlet, med booking direkte fra siden.",
-            "Skønhedsklinik", "Brand på web · Design · Prisliste · Gavekort",
-            ("[LINK TIL SITET]", null),
-            ["Visuel identitet oversat til web", "Behandlinger og prisliste", "Gavekort og anmeldelser", "Integration med onlinebooking"]);
-
-        Case(blocks, "03 · Motorsport og e-handel", "je", "je-performance", "JE Performance",
+        Case(blocks, "02 · Motorsport og e-handel", "je", "je-performance", "JE Performance",
             "Website og webshop for værksted, tuning og reservedele.",
             "Værksted og webshop samlet i én løsning, med et nyt design bygget på en ny visuel profil. Forsiden åbner med en videohero fra værkstedet og på banen, menuen har mega-menuer til services, shop og biler til salg, og søgningen finder produkter, varegrupper og nyheder, mens man skriver. Et eget designsystem sikrer et ensartet udtryk på tværs af sider og kampagner.",
             "Motorsport og e-handel", "Nyt design · Webshop · Designsystem · Hosting og drift",

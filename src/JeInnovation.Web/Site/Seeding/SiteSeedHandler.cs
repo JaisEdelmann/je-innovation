@@ -970,6 +970,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
         servicePages.Ensure(home);
         servicePages.RemoveOtherServices();
         servicePages.RewriteReviewedPages();
+
+        // Once: ChaiChai Studio is no longer a reference.
+        new DroppedReference(_contentService, _keyValueService, _logger).RemoveOnce(home);
     }
 
     // =====================================================================================
