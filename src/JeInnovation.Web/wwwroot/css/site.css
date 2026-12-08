@@ -304,34 +304,18 @@ button { font: inherit; }
 
 /* ---------- Header ---------- */
 .site-top { color: var(--white); position: relative; z-index: 10; }
+.site-top { position: fixed; top: 0; left: 0; right: 0; z-index: 40; }
+body:not(.has-hero) { padding-top: var(--top-h); }
 body:not(.has-hero) .site-top { background: var(--grad); }
-body.has-hero .site-top { position: absolute; top: 0; left: 0; right: 0; }
-
-/* Past the top of the page the header follows along: fixed, a little lower and on a dark glass
-   background, so the menu is always at hand. The top keeps its height, so nothing jumps. */
-body.header-stuck .site-header {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	z-index: 40;
-	background: rgba(7, 19, 14, .9);
+body.has-hero .site-top {
+	background: rgba(7, 19, 14, .6);
 	-webkit-backdrop-filter: blur(14px);
 	backdrop-filter: blur(14px);
-	border-bottom: 1px solid var(--on-dark-line);
-	box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .55);
-	animation: jeiDrop .28s cubic-bezier(.2, .8, .2, 1);
 }
-body.header-stuck .site-header__inner { padding-top: 14px; padding-bottom: 14px; }
-body.header-stuck .logo__svg { height: 22px; }
-[id] { scroll-margin-top: 96px; }
-@keyframes jeiDrop {
-	from { transform: translateY(-100%); }
-	to { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-	body.header-stuck .site-header { animation: none; }
-}
+
+/* The whole top (contact bar + menu) is locked to the window from the start and never changes.
+   Over a hero it sits on dark glass, so text scrolling underneath stays out of the way. */
+[id] { scroll-margin-top: calc(var(--top-h) + 16px); }
 
 .utilbar {
 	border-bottom: 1px solid var(--on-dark-line);
@@ -1331,8 +1315,6 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 	.burger { display: flex; }
 	.site-header__inner { flex-wrap: nowrap; }
 	.logo__svg { height: 18px; }
-	body.header-stuck .logo__svg { height: 18px; }
-	body.header-stuck .site-header__inner { padding-top: 10px; padding-bottom: 10px; }
 
 	.hero { padding-top: calc(var(--top-h) + 40px); }
 	.hero--full.hero--figure { padding-bottom: var(--gap); }
