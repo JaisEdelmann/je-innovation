@@ -304,16 +304,8 @@ button { font: inherit; }
 
 /* ---------- Header ---------- */
 .site-top { color: var(--white); position: relative; z-index: 10; }
-.site-top { position: fixed; top: 0; left: 0; right: 0; z-index: 40; }
-body:not(.has-hero) { padding-top: var(--top-h); }
 body:not(.has-hero) .site-top { background: var(--grad); }
-/* Over a hero the top is see-through, so it is one surface with the hero. Once the page moves,
-   it takes the hero's own top colour, so it still looks like the hero while text slides under it. */
-body.has-hero .site-top { background-color: transparent; transition: background-color .25s ease; }
-body.has-hero.is-scrolled .site-top { background-color: var(--hero); }
-
-/* The whole top (contact bar + menu) is locked to the window from the start. */
-[id] { scroll-margin-top: calc(var(--top-h) + 16px); }
+body.has-hero .site-top { position: absolute; top: 0; left: 0; right: 0; }
 
 .utilbar {
 	border-bottom: 1px solid var(--on-dark-line);
