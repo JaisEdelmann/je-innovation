@@ -22,6 +22,17 @@
   }
 
 
+  /* ---------- Toppen over en hero ----------
+     Toppen er låst fast. Står man helt øverst, er den gennemsigtig; så snart siden er rullet,
+     får den heroens farve, så tekst ikke skinner igennem. */
+  if (document.body.classList.contains('has-hero')) {
+    var markScrolled = function () {
+      document.body.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset) > 0);
+    };
+    window.addEventListener('scroll', markScrolled, { passive: true });
+    markScrolled();
+  }
+
   /* ---------- Hero-video: pause/afspil + respekter "reducer bevægelse" ---------- */
   var video = document.querySelector('[data-hero-video]');
   if (video) {
