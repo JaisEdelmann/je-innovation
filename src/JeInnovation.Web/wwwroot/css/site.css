@@ -309,16 +309,14 @@ body:not(.has-hero) { padding-top: var(--top-h); }
 body:not(.has-hero) .site-top { background: var(--grad); }
 /* Over a hero the top is see-through, so it is one surface with the hero. Once the page moves,
    it takes the hero's own top colour, so it still looks like the hero while text slides under it. */
-body.has-hero .site-top { background-color: transparent; transition: background-color .25s ease, box-shadow .25s ease; }
+body.has-hero .site-top { background-color: transparent; transition: background-color .25s ease; }
 body.has-hero.is-scrolled .site-top { background-color: var(--hero); }
-/* A faint line under the menu, with the softest shadow once content slides underneath. */
-.site-top { border-bottom: 1px solid rgba(255, 255, 255, .08); }
-body.is-scrolled .site-top, body:not(.has-hero) .site-top { box-shadow: 0 8px 18px -14px rgba(0, 0, 0, .45); }
 
 /* The whole top (contact bar + menu) is locked to the window from the start. */
 [id] { scroll-margin-top: calc(var(--top-h) + 16px); }
 
 .utilbar {
+	border-bottom: 1px solid var(--on-dark-line);
 	font-size: 13px;
 	color: var(--on-dark-muted);
 }
