@@ -21,6 +21,28 @@
     });
   }
 
+  /* ---------- Header der følger med ----------
+     Når toppen er scrollet forbi, sættes body.header-stuck, og menuen ligger fast øverst.
+     Toppen beholder sin højde, så siden ikke hopper. Helt oppe igen står den som før. */
+  var siteTop = document.querySelector('.site-top');
+  if (siteTop) {
+    var stuck = false;
+    var onScroll = function () {
+      var y = window.scrollY || window.pageYOffset;
+      if (!stuck && y > siteTop.offsetHeight + 40) {
+        siteTop.style.height = siteTop.offsetHeight + 'px';
+        document.body.classList.add('header-stuck');
+        stuck = true;
+      } else if (stuck && y < 8) {
+        document.body.classList.remove('header-stuck');
+        siteTop.style.height = '';
+        stuck = false;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   /* ---------- Hero-video: pause/afspil + respekter "reducer bevægelse" ---------- */
   var video = document.querySelector('[data-hero-video]');
   if (video) {
