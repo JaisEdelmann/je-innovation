@@ -9,6 +9,9 @@
 	                 as Teknologi's "Platform og drift" has it on the dark gradient.
 
 	A fact with a link shows its value as a link ("Website").
+
+	On a reference's own page (/referencer/stina-hair-studio/) the case card is followed by
+	"← Alle referencer" and "Næste reference: …" - see ReferenceNav.
 *@
 @{
 	var image = Model.Value<MediaWithCrops>("image");
@@ -72,6 +75,17 @@
 				</div>
 			</div>
 		</article>
+		@* On a reference's own page: back to all references, and on to the next one. *@
+		@if (ReferenceNav.For(Umbraco.AssignedContentItem) is { } nav)
+		{
+			<nav class="refnav" aria-label="Flere referencer">
+				<a class="refnav__back" href="@nav.AllUrl"><span aria-hidden="true">←</span> Alle @nav.AllName.ToLowerInvariant()</a>
+				@if (nav.NextUrl is not null)
+				{
+					<a class="arrowlink" href="@nav.NextUrl">Næste reference: @nav.NextName@await Html.PartialAsync("_Arrow")</a>
+				}
+			</nav>
+		}
 	</div>
 }
 else

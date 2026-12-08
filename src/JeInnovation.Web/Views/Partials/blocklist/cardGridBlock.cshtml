@@ -7,18 +7,78 @@
 	  "gitter"  the cards side by side, as many to a row as there is room for
 	  "kaede"   a chain: the cards in one row with an arrow between them, and the round badge
 	            ("DK", "DE") in the corner of each
+	  "referencer"  two to a row, each a reference: the screenshot, the industry, the name, the
+	            summary, the points as small pills (what was delivered) and "Læs om projektet".
+	            The whole card is the link.
 
 	Without a heading over the block, each card's title is the h2; under a heading it is an h3.
 *@
 @{
 	var cards = PageSeo.Rows(Model, "cards").ToArray();
-	var chain = Model.Value<string>("layout") == "kaede";
+	var layout = Model.Value<string>("layout");
+	var chain = layout == "kaede";
+	var references = layout == JeInnovation.Web.Site.Seeding.ReferencePages.Layout;
 	var hasHeading = string.IsNullOrWhiteSpace(Model.Value<string>("heading")) is false;
 	var titleTag = hasHeading ? "h3" : "h2";
 }
 <div class="container">
 	@await Html.PartialAsync("_SectionHead", Model)
-	@if (chain)
+	@if (references)
+	{
+		<div class="refcards">
+			@foreach (var item in cards)
+			{
+				var card = item.Content;
+				var image = card.Value<MediaWithCrops>("image");
+				var link = card.Value<Umbraco.Cms.Core.Models.Link>("link");
+				var pills = PageSeo.Rows(card, "bullets").Select(b => b.Content.Value<string>("text")).Where(t => string.IsNullOrWhiteSpace(t) is false).ToArray();
+				var open = link is null
+					? "<div class=\"refcard__link\">"
+					: $"<a class=\"refcard__link\" href=\"{System.Net.WebUtility.HtmlEncode(link.Url)}\"{(link.Target == "_blank" ? " target=\"_blank\" rel=\"noopener\"" : string.Empty)}>";
+
+				<article class="refcard">
+					@Html.Raw(open)
+						@if (image is not null)
+						{
+							<img class="refcard__image" src="@image.GetCropUrl(width: 1200)" style="@ImageFocus.Style(image)" alt="@(card.Value<string>("imageAlt") ?? string.Empty)" loading="lazy">
+						}
+						<div class="refcard__body">
+							@if (card.Value<string>("kicker") is { Length: > 0 } kicker)
+							{
+								<p class="refcard__kicker">@kicker</p>
+							}
+							@if (titleTag == "h3")
+							{
+								<h3 class="refcard__title">@(card.Value<string>("title"))</h3>
+							}
+							else
+							{
+								<h2 class="refcard__title">@(card.Value<string>("title"))</h2>
+							}
+							@if (card.Value<string>("text") is { Length: > 0 } refText)
+							{
+								<p class="refcard__text">@refText</p>
+							}
+							@if (pills.Length > 0)
+							{
+								<ul class="refcard__pills">
+									@foreach (var pill in pills)
+									{
+										<li class="pill">@pill</li>
+									}
+								</ul>
+							}
+							@if (link is not null)
+							{
+								<span class="refcard__more">@(FallbackText.First(link.Name, "Læs om projektet"))<span aria-hidden="true">→</span></span>
+							}
+						</div>
+					@Html.Raw(link is null ? "</div>" : "</a>")
+				</article>
+			}
+		</div>
+	}
+	else if (chain)
 	{
 		<div class="chain">
 			@for (var i = 0; i < cards.Length; i++)

@@ -89,6 +89,55 @@ public class DocTypeBuilder
     ///     supplied configuration merged on top of the source configuration. Idempotent: returns the
     ///     existing data type when one with <paramref name="name" /> already exists.
     /// </summary>
+    /// <summary>
+    ///     Adds dropdown items that a later release introduced (e.g. "referencer" on Kortlayout) to a
+    ///     dropdown that already exists. Items the editor added stay; nothing is removed or reordered.
+    /// </summary>
+    public async Task<IDataType> EnsureDropdownItemsAsync(IDataType dataType, IReadOnlyList<string> items)
+    {
+        var current = dataType.ConfigurationData.TryGetValue("items", out var raw) ? DropdownItems(raw) : [];
+        if (current.Count == 0)
+        {
+            // Could not read what is there: better to leave it than to risk doubling every item.
+            return dataType;
+        }
+
+        var missing = items.Where(i => current.Contains(i, StringComparer.Ordinal) is false).ToArray();
+        if (missing.Length == 0)
+        {
+            return dataType;
+        }
+
+        var config = new Dictionary<string, object>(dataType.ConfigurationData) { ["items"] = current.Concat(missing).ToList() };
+        dataType.ConfigurationData = config;
+        Attempt<IDataType, DataTypeOperationStatus> update = await _dataTypeService.UpdateAsync(dataType, UserKey);
+        if (update.Success is false)
+        {
+            throw new InvalidOperationException($"Could not add {string.Join(", ", missing)} to '{dataType.Name}': {update.Status}.");
+        }
+
+        return update.Result;
+    }
+
+    /// <summary>The items of a dropdown's configuration, whatever shape the serializer left them in.</summary>
+    public static List<string> DropdownItems(object? raw) => raw switch
+    {
+        null => [],
+        string s when s.TrimStart().StartsWith('[') => System.Text.Json.JsonSerializer.Deserialize<List<object>>(s)!.Select(Item).ToList(),
+        string s => [s],
+        System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.Array } e => e.EnumerateArray().Select(x => Item(x)).ToList(),
+        System.Collections.IEnumerable list => list.Cast<object?>().Select(Item).ToList(),
+        _ => [raw.ToString() ?? string.Empty],
+    };
+
+    private static string Item(object? o) => o switch
+    {
+        System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.String } e => e.GetString() ?? string.Empty,
+        System.Text.Json.JsonElement e when e.ValueKind == System.Text.Json.JsonValueKind.Object && e.TryGetProperty("value", out var v) => v.ToString(),
+        System.Text.Json.Nodes.JsonValue v => v.ToString(),
+        _ => o?.ToString() ?? string.Empty,
+    };
+
     public async Task<IDataType> EnsureDataTypeAsync(
         string name,
         Guid basedOnKey,

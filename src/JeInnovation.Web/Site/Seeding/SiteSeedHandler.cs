@@ -234,7 +234,10 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
             GalleryVariant: await Dropdown(b, SiteSchema.DataTypeNames.GalleryVariant, ["mint", "hvid"]),
             CtaStyle: await Dropdown(b, SiteSchema.DataTypeNames.CtaStyle, ["midt", "kort"]),
             Illustration: await Dropdown(b, SiteSchema.DataTypeNames.Illustration, ["ingen", "cms", "umbraco", "hosting", "seo"]),
-            CardLayout: await Dropdown(b, SiteSchema.DataTypeNames.CardLayout, ["gitter", "kaede"]),
+            // "referencer" came later; the data type is only created once, so an install that has it gets the item here.
+            CardLayout: await b.EnsureDropdownItemsAsync(
+                await Dropdown(b, SiteSchema.DataTypeNames.CardLayout, ["gitter", "kaede", "referencer"]),
+                ["gitter", "kaede", "referencer"]),
             TimelineLayout: await Dropdown(b, SiteSchema.DataTypeNames.TimelineLayout, ["faser", "afsnit"]),
             SideLinks: await b.EnsureDataTypeFromEditorAsync(SiteSchema.DataTypeNames.SideLinks,
                 Constants.PropertyEditors.Aliases.CheckBoxList, "Umb.PropertyEditorUi.CheckBoxList",
@@ -973,6 +976,9 @@ public class SiteSeedHandler : INotificationAsyncHandler<UmbracoApplicationStart
 
         // Once: ChaiChai Studio is no longer a reference.
         new DroppedReference(_contentService, _keyValueService, _logger).RemoveOnce(home);
+
+        // Once: each case on Referencer becomes its own page, and Referencer shows them as cards.
+        new ReferencePages(_contentService, _contentTypeService, _keyValueService, _logger).SplitOnce(home);
     }
 
     // =====================================================================================

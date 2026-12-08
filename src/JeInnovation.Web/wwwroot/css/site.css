@@ -776,6 +776,53 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 .phase__deliverable-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .is-quote { font-family: var(--font-head); font-size: 22px; line-height: 1.4; color: var(--ink); }
 
+/* Reference cards: Referencer's grid (Kortgitter, form "referencer"). The whole card is the link. */
+.refcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.refcard {
+	min-width: 0;
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+}
+.refcard__link {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 12px 12px 28px;
+	color: var(--ink);
+	text-decoration: none;
+}
+.refcard__image {
+	display: block;
+	width: 100%;
+	height: 340px;
+	object-fit: cover;
+	object-position: top;
+	border-radius: 10px;
+}
+.refcard__body { display: flex; flex-direction: column; gap: 14px; flex: 1; padding: 28px 20px 0; }
+.refcard__kicker { font-size: 13px; color: var(--muted); }
+.refcard__title { font-size: 34px; line-height: 1.05; }
+.refcard__text { font-size: 17px; line-height: 1.55; color: var(--body); }
+.refcard__pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.refcard__more {
+	margin-top: auto;
+	padding-top: 10px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 500;
+	font-size: 15px;
+	color: var(--acc);
+}
+.refcard__link:hover .refcard__more span { transform: translateX(3px); }
+.refcard__more span { transition: transform .2s ease; }
+
+/* Under a reference's own case card: back to all, on to the next. */
+.refnav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-top: 40px; }
+.refnav__back { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; color: var(--ink); text-decoration: none; }
+.refnav__back span { color: var(--acc); }
+
 /* Case cards (Referencer). */
 .case { padding: 12px 12px 44px; }
 .case__image {
@@ -1544,6 +1591,10 @@ main > .section:last-child:not(.block--ctaBlock) { padding-bottom: var(--gap); }
 }
 
 @media (max-width: 760px) {
+	.refcards { grid-template-columns: minmax(0, 1fr); }
+	.refcard__image { height: 190px; }
+	.refcard__title { font-size: 28px; }
+	.refcard__body { padding: 24px 12px 0; }
 	.ill-umbraco { font-size: 56px; }
 	.ill-seo__ai { margin-left: 0; }
 }
